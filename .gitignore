@@ -79,3 +79,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Output generati dagli script di reverse engineering
+tools/re/out/

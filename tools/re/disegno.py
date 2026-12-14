@@ -2,7 +2,7 @@
 font DejaVu Sans, tratto nero #111111, sfondo bianco, 220 dpi.
 
 Le coordinate sono in pollici, con l'origine in alto a sinistra e y verso il basso, come le
-disposizioni calcolate da stratificato.py e attivita.py; la conversione per matplotlib e' fatta
+disposizioni calcolate da stratificato.py; la conversione per matplotlib e' fatta
 dalla classe Tela. Per ogni elemento c'e' una funzione misura_*() che ne restituisce larghezza e
 altezza (serve per disporre gli elementi prima di disegnarli) e una funzione che lo disegna dato
 il centro (cx, cy).
@@ -151,51 +151,6 @@ def etichetta(t: Tela, cx, cy, testo, fs: float = FS_ARCO):
 
 
 # ---------------------------------------------------------------------------------------------
-# Activity diagram
-# ---------------------------------------------------------------------------------------------
-FS_CODICE = 8.0
-RAGGIO_AZIONE = 0.09
-
-
-def misura_azione(righe: list[str], fs: float = FS_CODICE):
-    return larghezza("\n".join(righe), fs) + 0.26, len(righe) * riga(fs) + 0.2
-
-
-def azione(t: Tela, cx, cy, w, h, righe: list[str], fs: float = FS_CODICE):
-    """Azione: rettangolo con angoli arrotondati; il testo e' un blocco centrato con le righe
-    allineate a sinistra (codice)."""
-    t.rettangolo(cx - w / 2, cy - h / 2, w, h, raggio=RAGGIO_AZIONE)
-    t.testo(cx, cy, "\n".join(righe), fs, allinea="left")
-
-
-def misura_oggetto(testo: str, fs: float = FS_CODICE):
-    return larghezza(testo, fs) + 0.24, riga(fs) + 0.14
-
-
-def oggetto(t: Tela, cx, cy, w, h, testo, fs: float = FS_CODICE):
-    """Nodo oggetto (un file letto o scritto): rettangolo ad angoli retti."""
-    t.rettangolo(cx - w / 2, cy - h / 2, w, h)
-    t.testo(cx, cy, testo, fs)
-
-
-ROMBO = (0.17, 0.14)   # semi-larghezza e semi-altezza dei nodi di decisione e di merge
-
-
-def rombo(t: Tela, cx, cy):
-    hw, hh = ROMBO
-    t.poligono([(cx, cy - hh), (cx + hw, cy), (cx, cy + hh), (cx - hw, cy)])
-
-
-def inizio(t: Tela, cx, cy, r=0.09):
-    t.cerchio(cx, cy, r, fc=INK)
-
-
-def fine(t: Tela, cx, cy, r=0.11):
-    t.cerchio(cx, cy, r, fc="white")
-    t.cerchio(cx, cy, r * 0.55, fc=INK, z=4)
-
-
-# ---------------------------------------------------------------------------------------------
 # Package diagram
 # ---------------------------------------------------------------------------------------------
 FS_PACKAGE = 8.5
@@ -318,57 +273,3 @@ def gruppo(t: Tela, x0, y0, x1, y1, testo, fs: float = 8.0):
     """Riquadro tratteggiato grigio che raggruppa elementi (unita' dello stesso file o classe)."""
     t.rettangolo(x0, y0, x1 - x0, y1 - y0, fc="none", ec=CHIARO, lw=0.9, ls=(0, (5, 3)), z=1)
     t.testo(x0 + 0.1, y0 + 0.16, testo, fs, ha="left", color="#374151")
-
-
-# ---------------------------------------------------------------------------------------------
-# Data flow diagram (notazione Gane-Sarson)
-# ---------------------------------------------------------------------------------------------
-FS_DFD = 8.5
-_BANDA = 0.24
-
-
-def misura_processo(titolo: str, rif: list[str], fs: float = FS_DFD):
-    w = max([larghezza(titolo, fs, "bold")] + [larghezza(r, fs - 1.5) for r in rif]) + 0.4
-    return max(w, 1.3), _BANDA + 0.16 + riga(fs) + len(rif) * riga(fs - 1.5) + 0.12
-
-
-def processo(t: Tela, cx, cy, w, h, numero, titolo: str, rif: list[str], fs: float = FS_DFD):
-    """Processo: riquadro arrotondato con una banda in alto per il numero; sotto il nome in
-    grassetto e i riferimenti al codice in piccolo."""
-    x0, y0 = cx - w / 2, cy - h / 2
-    t.rettangolo(x0, y0, w, h, raggio=0.09)
-    t.linea([(x0, y0 + _BANDA), (x0 + w, y0 + _BANDA)], lw=0.8, z=4)
-    t.testo(cx, y0 + _BANDA / 2, str(numero), fs - 1)
-    y = y0 + _BANDA + 0.1 + riga(fs) / 2
-    t.testo(cx, y, titolo, fs, weight="bold")
-    y += riga(fs) / 2 + 0.04
-    for r in rif:
-        t.testo(cx, y + riga(fs - 1.5) / 2, r, fs - 1.5, color="#374151")
-        y += riga(fs - 1.5)
-
-
-_CELLA = 0.36
-
-
-def misura_archivio(sid: str, nome: str, fs: float = FS_DFD):
-    return _CELLA + larghezza(nome, fs) + 0.3, riga(fs) + 0.2
-
-
-def archivio(t: Tela, cx, cy, w, h, sid, nome, fs: float = FS_DFD):
-    """Archivio dati: rettangolo grigio aperto a destra, con la cella dell'identificativo (D1, D2...)."""
-    x0, y0 = cx - w / 2, cy - h / 2
-    t.rettangolo(x0, y0, w, h, fc=FILL, ec="none")
-    t.linea([(x0 + w, y0), (x0, y0), (x0, y0 + h), (x0 + w, y0 + h)], z=4)
-    t.linea([(x0 + _CELLA, y0), (x0 + _CELLA, y0 + h)], z=4)
-    t.testo(x0 + _CELLA / 2, cy, sid, fs, weight="bold")
-    t.testo(x0 + _CELLA + 0.12, cy, nome, fs, ha="left")
-
-
-def misura_entita(nome: str, fs: float = FS_DFD):
-    return larghezza(nome, fs, "bold") + 0.6, riga(fs) + 0.34
-
-
-def entita(t: Tela, cx, cy, w, h, nome, fs: float = FS_DFD):
-    """Entita' esterna (chi fornisce o riceve dati): rettangolo con bordo spesso."""
-    t.rettangolo(cx - w / 2, cy - h / 2, w, h, lw=LW * 1.8)
-    t.testo(cx, cy, nome, fs, weight="bold")

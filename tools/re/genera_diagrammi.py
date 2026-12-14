@@ -16,21 +16,19 @@ o istruzione e' scritto negli script): se il codice cambia, basta rieseguire lo 
 | f3_classi.png            | class diagram                                  | diagrammi_struttura.draw_classi()           |
 | f4a_call_graph_main.png  | call graph dell'entry point principale         | diagrammi_struttura.draw_call_graph_main()  |
 | f4b_call_graph_altri.png | altri entry point e unita' non raggiungibili   | diagrammi_struttura.draw_call_graph_altri() |
-| f5_attivita.png          | activity diagram dell'entry point principale   | attivita.draw_attivita()                    |
-| f5b_attivita_rq1.png     | activity diagram del secondo entry point       | attivita.draw_attivita()                    |
-| f6_dfd.png               | data flow diagram di livello 1                 | dfd.draw_dfd()                              |
 
 L'entry point principale e' il modulo con il blocco `if __name__ == '__main__'` che raggiunge piu'
 unita' (in FADE: main.py); il secondo e' l'altro (run_analysis_rq1.py).
+
+Activity diagram e DFD del documento non sono generati: sono quelli della versione 1.0, disegnati
+a partire dalla lettura del codice.
 
 Script in tools/re/:
 - modello_codice.py      legge src/ con `ast`: moduli, import, classi, unita', chiamate, entry point;
 - percorsi.py            file letti/scritti e input dell'utente, con i percorsi ricostruiti dal codice;
 - diagrammi_struttura.py package diagram, class diagram, call graph;
-- attivita.py            activity diagram dal flusso di controllo degli entry point;
-- dfd.py                 data flow diagram dai flussi di variabili tra le chiamate;
 - stratificato.py        disposizione a strati (nodi, archi ad angolo retto, etichette sugli archi);
-- disegno.py             stile comune ed elementi UML/DFD disegnati con matplotlib.
+- disegno.py             stile comune ed elementi UML disegnati con matplotlib.
 """
 from __future__ import annotations
 
@@ -41,8 +39,6 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # nessuna cartella __pycache__ accanto agli script
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import attivita  # noqa: E402
-import dfd  # noqa: E402
 import diagrammi_struttura  # noqa: E402
 import modello_codice  # noqa: E402
 import percorsi  # noqa: E402
@@ -63,10 +59,6 @@ def main():
     diagrammi_struttura.draw_classi(out, modello)
     diagrammi_struttura.draw_call_graph_main(out, modello)
     diagrammi_struttura.draw_call_graph_altri(out, modello)
-    nomi = ["f5_attivita.png", "f5b_attivita_rq1.png"]
-    for nome, entry in zip(nomi, modello.entry):
-        attivita.draw_attivita(out, nome, modello, analisi, modello_codice.corpo_entry(modello, entry))
-    dfd.draw_dfd(out, modello, analisi)
     print("Figure generate in", out)
 
 

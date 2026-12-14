@@ -28,7 +28,7 @@ class Accesso:
     uid: str           # unita' in cui si trova l'operazione
     nodo: ast.Call = field(repr=False)
     catena: tuple = field(default=(), repr=False)  # chiamate (uid, nodo) dall'entry point fin qui
-    dato: str | None = None                        # variabile letta o scritta (per le etichette del DFD)
+    dato: str | None = None                        # variabile letta o scritta
 
 
 @dataclass

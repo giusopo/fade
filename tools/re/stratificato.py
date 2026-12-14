@@ -1,6 +1,6 @@
 """Disposizione a strati di un grafo orientato, con archi ortogonali ed etichette sulle linee.
 
-Usata per package diagram, class diagram e DFD. E' il metodo classico di Sugiyama, nella forma
+Usata per package diagram e class diagram. E' il metodo classico di Sugiyama, nella forma
 piu' semplice:
 1. i cicli si rompono invertendo gli archi che tornano indietro in una visita in profondita';
 2. ogni nodo va nello strato dato dal cammino piu' lungo che lo raggiunge; tra due strati di nodi

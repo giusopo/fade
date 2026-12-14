@@ -247,15 +247,3 @@ def chiamati(modello: Modello, uid: str) -> list:
 def contenitore(modello: Modello, modulo: str) -> str:
     """Package del modulo (cartella di src/), oppure il modulo stesso se sta alla radice di src/."""
     return modello.moduli[modulo]["package"] or modulo
-
-
-def corpo_entry(modello: Modello, entry: str) -> str:
-    """Unita' che contiene la logica dell'entry point: il blocco __main__ stesso oppure, se il blocco
-    si limita a chiamare una funzione (es. `main()`), quella funzione."""
-    u = modello.unita[entry]
-    corpo = [s for s in u.nodo.body if not isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef))]
-    if len(corpo) == 1 and isinstance(corpo[0], ast.Expr) and isinstance(corpo[0].value, ast.Call):
-        chiamato = modello.risolte.get(id(corpo[0].value))
-        if chiamato and modello.unita[chiamato].modulo == u.modulo:
-            return chiamato
-    return entry

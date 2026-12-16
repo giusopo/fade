@@ -82,3 +82,6 @@ Thumbs.db
 
 # Output generati dagli script di reverse engineering
 tools/re/out/
+
+# Documenti Word
+*.docx

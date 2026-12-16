@@ -72,7 +72,7 @@ To get a local copy up and running, follow these simple steps.
 
 ### Prerequisites
 
-There are no specific prerequisites for using FADE.
+Use Python 3.12. The Windows setup below uses the Python launcher (`py`).
 
 - Place your CSV dataset in `data/` (e.g., `data/adult.csv`).
 - Ensure the target/outcome column is present (binary or numeric).
@@ -81,15 +81,31 @@ There are no specific prerequisites for using FADE.
 ### Installation
 
 1. Clone the Repository
-2. Install Dependencies:
-   ```sh
-   pip install -r requirements.txt
+2. Create an isolated environment and install dependencies (Windows PowerShell,
+   from the repository root):
+   ```powershell
+   py -3.12 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install --upgrade pip
+   .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+   .\.venv\Scripts\python.exe -m pip check
    ```
-3. Run the Framework (interactive):
 
-   ```sh
-   cd src
-   python main.py
+   `requirements-lock.txt` records the verified environment; `requirements.txt`
+   lists the direct dependencies and compatible version ranges. FADE's current
+   dataset analysis does not use TensorFlow, PyTorch, Transformers, Flax,
+   tf-keras, SentencePiece, or Matplotlib, so these are not installed.
+   pandas is kept on 2.x because the preprocessing expects object string columns.
+   WordNet data is downloaded by NLTK on the first framework import; internet
+   access is required for that first download.
+
+   Calling the environment's Python directly works even when PowerShell blocks
+   `Activate.ps1`; no execution policy changes are needed. In VS Code, select
+   `.venv/Scripts/python.exe` as the Python interpreter.
+
+3. Run the Framework (interactive, from the repository root):
+
+   ```powershell
+   .\.venv\Scripts\python.exe -X utf8 src/main.py
    ```
 
    - Enter the dataset file name (e.g., `adult.csv`) when prompted.
@@ -242,7 +258,7 @@ Statistical analysis is automated via `src/statistical_analysis/run_analysis_rq1
 ### RQ1 Analysis (FADE)
 
 ```bash
-python src/statistical_analysis/run_analysis_rq1.py
+.venv/Scripts/python.exe -X utf8 src/statistical_analysis/run_analysis_rq1.py
 ```
 
 The script automatically executes a two-stage analysis:

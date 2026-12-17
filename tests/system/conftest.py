@@ -4,6 +4,9 @@ Ogni caso parte da una copia nuova del repository (TCS §4.1); FADE si esegue
 in un processo separato con l'harness tests/run_seeded.py (seme 67). main.py
 riceve le tre risposte da standard input; run_analysis_rq1.py si lancia
 dalla radice della copia (TP §3.3).
+
+La fixture risultati_uc02 costruisce i file di risultati dei casi di UC-02
+secondo lo schema T(d, s) di TCS §2.2.
 """
 
 import hashlib
@@ -13,6 +16,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
@@ -155,3 +159,57 @@ def nuova_copia(tmp_path, fabbrica_copie):
     yield _crea
     for radice in create:
         shutil.rmtree(radice, ignore_errors=True)
+
+
+# --- file di risultati di UC-02 (TCS §2.2) ---------------------------------
+
+def riga_risultati(d, k, sintomo, pre, post):
+    """Riga di <d>.csv per l'esperimento (c<k>, scale_values), che analizza la
+    feature mutata. Differenze e Δ% seguono RE §6.4."""
+    pre, post = float(pre), float(post)
+    return {
+        "column": f"c{k}",
+        "dataset": f"{d}.csv",
+        "column_type": "numeric",
+        "mutation_type": "scale_values",
+        "is_sensitive": False,
+        "sensitive_attr_analyzed": f"c{k}",
+        "symptom_name": sintomo,
+        "pre_symptom_value": pre,
+        "post_symptom_value": post,
+        "symptom_difference": post - pre,
+        "symptom_abs_difference": abs(post - pre),
+        "symptom_percent_change": (post - pre) / pre * 100 if pre != 0 else 0.0,
+    }
+
+
+def tabella_risultati(righe):
+    """DataFrame con le 12 colonne di results_*.csv, nell'ordine di RE §4.4."""
+    return pd.DataFrame(righe, columns=COLONNE_RISULTATI)
+
+
+def tabella_t(d, s):
+    """Le 10 righe di T(d, s): per k = 1…5, S1 con pre 100 e post 100 + s·k,
+    S2 con pre = post = 1. Con s = 10 la CFS di c<k> vale 5k."""
+    righe = []
+    for k in range(1, 6):
+        righe.append(riga_risultati(d, k, "S1", 100, 100 + s * k))
+        righe.append(riga_risultati(d, k, "S2", 1, 1))
+    return tabella_risultati(righe)
+
+
+def scrivi_risultati(tabella, cartella, d, timestamp="20260101_000000"):
+    """Scrive tabella come results_<d>_<timestamp>.csv in cartella e ne
+    restituisce il percorso."""
+    percorso = Path(cartella) / f"results_{d}_{timestamp}.csv"
+    tabella.to_csv(percorso, index=False)
+    return percorso
+
+
+@pytest.fixture(scope="session")
+def risultati_uc02():
+    """Costruttori dei file di risultati di UC-02: riga, tabella, t (lo schema
+    T(d, s)) e scrivi. Con --import-mode=importlib i conftest non si importano
+    per nome, quindi i test li ricevono da questa fixture."""
+    return SimpleNamespace(riga=riga_risultati, tabella=tabella_risultati,
+                           t=tabella_t, scrivi=scrivi_risultati)

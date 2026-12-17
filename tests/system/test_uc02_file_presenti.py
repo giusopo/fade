@@ -1,41 +1,12 @@
 """Casi di sistema di UC-02 sui file presenti in results/ (TCS §4.3), parte A.
 
 TC-A01 (RS3) e TC-A05 (RS2). results/ della copia contiene solo i file del
-caso (TCS §4.1).
+caso (TCS §4.1); T(toy, 10) viene dalla fixture risultati_uc02 (TCS §2.2).
 """
 
 import numpy as np
 import pandas as pd
 import pytest
-
-
-def tabella_T(d, s):
-    """Contenuto di T(d, s) (TCS §2.2): 10 righe con le colonne di RE §4.4.
-
-    Per k = 1…5 l'esperimento è (c<k>, scale_values) con due sintomi:
-    S1 con pre 100 e post 100 + s·k, S2 con pre = post = 1. Differenze e Δ%
-    seguono RE §6.4. Ogni esperimento analizza la feature mutata.
-
-    Versione locale, minima: serve solo a TC-A05.
-    """
-    righe = []
-    for k in range(1, 6):
-        for sintomo, pre, post in (("S1", 100.0, 100.0 + s * k), ("S2", 1.0, 1.0)):
-            righe.append({
-                "column": f"c{k}",
-                "dataset": f"{d}.csv",
-                "column_type": "numeric",
-                "mutation_type": "scale_values",
-                "is_sensitive": False,
-                "sensitive_attr_analyzed": f"c{k}",
-                "symptom_name": sintomo,
-                "pre_symptom_value": pre,
-                "post_symptom_value": post,
-                "symptom_difference": post - pre,
-                "symptom_abs_difference": abs(post - pre),
-                "symptom_percent_change": (post - pre) / pre * 100 if pre != 0 else 0,
-            })
-    return pd.DataFrame(righe)
 
 
 def descrivi(esito):
@@ -53,7 +24,7 @@ def test_tc_a01_nessun_file(nuova_copia):
     assert list(copia.results.iterdir()) == []
 
 
-def test_tc_a05_solo_results_csv(nuova_copia):
+def test_tc_a05_solo_results_csv(nuova_copia, risultati_uc02):
     """TC-A05 (RS2): solo results.csv, con il contenuto di T(toy, 10).
 
     Gli altri output sono quelli di TC-A03: CFS di c1…c5 = 5, 10, 15, 20, 25,
@@ -61,7 +32,7 @@ def test_tc_a05_solo_results_csv(nuova_copia):
     """
     copia = nuova_copia(con_results=False)
     results_csv = copia.results / "results.csv"
-    tabella_T("toy", 10).to_csv(results_csv, index=False)
+    risultati_uc02.t("toy", 10).to_csv(results_csv, index=False)
     contenuto_prima = results_csv.read_bytes()
 
     esito = copia.esegui_analisi()

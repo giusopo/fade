@@ -9,9 +9,7 @@ byte. Le 60 righe di base si ricavano per i = 1…60 con queste regole:
 - job = teacher, nurse, farmer, doctor secondo i mod 4
 - y = 1 se (age > 40) è diverso da (i mod 3 = 0), altrimenti 0
 
-Per ora genera solo i file usati dai casi della parte A (IT-01 e TC-S01…S05,
-S08, S09, S12). mini_one.csv, mini_y12.csv e only_y.csv di TCS §2.1 servono
-solo alla parte C e non sono ancora generati.
+Genera anche mini_one.csv, mini_y12.csv e only_y.csv, usati dalla parte C.
 
 Uso: python tests/data/genera_dataset.py
 """
@@ -64,6 +62,11 @@ def genera():
            base + righe_con_un_mancante())
     scrivi("mini_num.csv", ["age", "grade", "y"], base)
     scrivi("mini_cat.csv", ["color", "job", "y"], base)
+    scrivi("mini_one.csv", ["color", "const", "y"],
+           [{"color": r["color"], "const": "x", "y": r["y"]} for r in base])
+    scrivi("mini_y12.csv", ["age", "grade", "color", "job", "y"],
+           [{**r, "y": r["y"] + 1} for r in base])
+    scrivi("only_y.csv", ["y"], [{"y": r["y"]} for r in base])
     scrivi("header_only.csv", ["age", "color", "y"], [])
     scrivi("all_missing.csv", ["age", "color", "y"],
            [{**riga(i), "color": "?"} for i in range(1, 11)])

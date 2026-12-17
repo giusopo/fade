@@ -14,11 +14,12 @@ esecuzioni con lo stesso seme).
 import random
 import runpy
 import sys
+import os
 from pathlib import Path
 
 import numpy as np
 
-SEME = 67
+SEME = int(os.environ.get("FADE_TEST_SEED", "67"))
 
 
 def main():

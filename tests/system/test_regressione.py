@@ -4,7 +4,7 @@ Realizzano l'oracolo di regressione basato sugli output di riferimento (TP
 §3.4). La procedura di RG-02 esegue, in una sola copia isolata con results/
 vuota, UC-01 sui quattro dataset reali di data/ (target di RE §4.4, etichetta
 positiva 1, seme 67) e poi UC-02. La procedura gira una volta per modulo:
-RG-02 ne verifica i conteggi, RG-03 (L1 esatto) e RG-04 (L2 invarianti) ne
+RG-02 ne verifica i conteggi, RG-03 (L1 valore per valore) e RG-04 (L2 invarianti) ne
 confrontano gli output con quelli di riferimento in tests/baseline/.
 
 Gli output di riferimento si generano solo su richiesta, con RG-02:
@@ -13,9 +13,11 @@ Gli output di riferimento si generano solo su richiesta, con RG-02:
 
 Senza la variabile nessun caso scrive nel repository di lavoro. I 146 dataset
 trasformati occupano circa 200 MB: in tests/baseline/ ne restano nome, forma
-e impronta SHA-256 (trasformati.csv), che bastano al confronto. ambiente.json
-registra seme, Python, sistema e versioni delle librerie: L1 vale solo in
-quell'ambiente (TP §4), altrove RG-03 viene saltato e resta RG-04.
+e impronta SHA-256 con i fine riga normalizzati a LF (trasformati.csv), che
+bastano al confronto. ambiente.json registra seme, Python, sistema e versioni
+delle librerie con cui sono stati generati. Tutti e quattro i casi girano su
+ogni PC con le librerie di requirements-lock.txt: RG-03 confronta i numeri
+reali a meno degli errori di arrotondamento.
 """
 
 import hashlib
@@ -67,7 +69,7 @@ def _ordina(df, chiave):
 
 
 def ambiente():
-    """L'ambiente in cui girano FADE e i test: L1 vale solo se coincide."""
+    """L'ambiente in cui girano FADE e i test (ambiente.json); RG-03 lo cita se fallisce."""
     return {
         "seme": SEME,
         "python": ".".join(platform.python_version_tuple()[:2]),
@@ -88,11 +90,16 @@ def dataset_pulito(radice, nome):
 
 
 def descrivi_trasformato(nome, feature, percorso):
-    """Voce di trasformati.csv più intestazione e impronta di ogni colonna (I4)."""
+    """Voce di trasformati.csv più intestazione e impronta di ogni colonna (I4).
+
+    L'impronta del file si calcola con i fine riga normalizzati a LF: pandas
+    scrive il fine riga del sistema (CRLF su Windows, LF su Linux e macOS) e lo
+    stesso dataset deve avere la stessa impronta su ogni PC."""
     df = pd.read_csv(percorso)
+    contenuto = percorso.read_bytes().replace(b"\r\n", b"\n")
     return {
         "dataset": nome, "feature": feature, "file": percorso.name,
-        "righe": len(df), "colonne": df.shape[1], "sha256": _sha256(percorso.read_bytes()),
+        "righe": len(df), "colonne": df.shape[1], "sha256": _sha256(contenuto),
         "intestazione": list(df.columns),
         "impronte": {c: _sha256(pd.util.hash_pandas_object(df[c], index=False).to_numpy().tobytes())
                      for c in df.columns},
@@ -248,40 +255,46 @@ def test_rg02_generazione(procedura):
 def test_rg03_confronto_l1(uscite, riferimento, supporto_sistema):
     """RG-03: output uguali a quelli di riferimento, valore per valore.
 
-    L1 vale solo nell'ambiente in cui sono stati generati (TP §4)."""
-    atteso = {k: riferimento.ambiente.get(k) for k in ("seme", "python", "sistema", "librerie")}
-    if ambiente() != atteso:
-        pytest.skip(f"L1 vale solo nell'ambiente degli output di riferimento {atteso}; "
-                    f"questo è {ambiente()}")
+    Chiavi, testi, interi e impronte dei dataset trasformati devono coincidere.
+    I numeri reali si confrontano a meno degli errori di arrotondamento
+    (rtol 1e-9, atol 1e-12): con le stesse librerie, processori diversi
+    possono dare risultati diversi nell'ultima cifra, per esempio la Kurtosis
+    di number_emergency in diabetic.csv (differenza di 6e-14). Se le librerie
+    non sono quelle di ambiente.json, il messaggio d'errore lo segnala."""
+    atteso = {k: riferimento.ambiente.get(k) for k in ("seme", "python", "librerie")}
+    attuale = {k: ambiente()[k] for k in atteso}
+    nota = "" if attuale == atteso else (
+        f"\nLe librerie non sono quelle degli output di riferimento {atteso}; questo "
+        f"ambiente è {attuale}: installare requirements-lock.txt.")
     chiave = supporto_sistema.chiave
-
-    for nome in DATASET:
-        pd.testing.assert_frame_equal(_ordina(uscite.risultati[nome], chiave),
-                                      _ordina(riferimento.risultati[nome], chiave),
-                                      check_exact=True, obj=f"results_{nome}")
-    pd.testing.assert_frame_equal(_ordina(uscite.trasformati, ["dataset", "file"]),
-                                  _ordina(riferimento.trasformati, ["dataset", "file"]),
-                                  check_exact=True, obj="dataset trasformati")
-    # results.csv: le stesse righe in qualunque ordine (RE §9).
-    pd.testing.assert_frame_equal(_ordina(uscite.results, ["dataset", *chiave]),
-                                  _ordina(riferimento.results, ["dataset", *chiave]),
-                                  check_exact=True, obj="results.csv")
     esperimento = ["Dataset", "Feature", "Mutation"]
-    pd.testing.assert_frame_equal(_ordina(uscite.analisi, esperimento),
-                                  _ordina(riferimento.analisi, esperimento),
-                                  check_exact=True, obj="fade_analysis.csv")
-    pd.testing.assert_frame_equal(_ordina(uscite.sensibilita, ["Symptom"]),
-                                  _ordina(riferimento.sensibilita, ["Symptom"]),
-                                  check_exact=True, obj="symptom_sensitivity_results.csv")
+    confronti = [
+        *((uscite.risultati[nome], riferimento.risultati[nome], chiave, f"results_{nome}")
+          for nome in DATASET),
+        (uscite.trasformati, riferimento.trasformati, ["dataset", "file"], "dataset trasformati"),
+        # results.csv: le stesse righe in qualunque ordine (RE §9).
+        (uscite.results, riferimento.results, ["dataset", *chiave], "results.csv"),
+        (uscite.analisi, riferimento.analisi, esperimento, "fade_analysis.csv"),
+        (uscite.sensibilita, riferimento.sensibilita, ["Symptom"], "symptom_sensitivity_results.csv"),
+    ]
+    for uscita, rif, ordine, nome in confronti:
+        try:
+            pd.testing.assert_frame_equal(_ordina(uscita, ordine), _ordina(rif, ordine),
+                                          check_exact=False, rtol=1e-9, atol=1e-12, obj=nome)
+        except AssertionError as errore:
+            raise AssertionError(f"{errore}{nota}") from None
 
 
 def test_rg04_confronto_l2(procedura, uscite, riferimento, supporto_sistema):
     """RG-04: invarianti I1-I5 su ogni output; stessi esperimenti e stesse
     chiavi degli output di riferimento; pre_symptom_value uguale a quello di
-    riferimento tranne la Mutual Information degli attributi numerici.
+    riferimento, a meno degli errori di arrotondamento (rtol 1e-9).
 
-    L2 vale anche fuori dall'ambiente di riferimento: i valori pre si
-    confrontano a meno degli errori di arrotondamento (rtol 1e-9)."""
+    Con il seme 67 dell'harness anche la Mutual Information degli attributi
+    numerici è ripetibile, quindi si confrontano tutti i valori pre. L'eccezione
+    per la Mutual Information resta solo in I3, dove descrive il comportamento
+    attuale: dentro un'esecuzione il valore post si stima con lo stato
+    successivo dei generatori casuali (RE §8.3, punto 1)."""
     chiave = supporto_sistema.chiave
     for nome in DATASET:
         df, pulito = uscite.risultati[nome], procedura.puliti[nome]
@@ -321,14 +334,11 @@ def test_rg04_confronto_l2(procedura, uscite, riferimento, supporto_sistema):
                 == set(map(tuple, rif[ESPERIMENTO].drop_duplicates().to_numpy()))), nome
         assert set(map(tuple, df[chiave].to_numpy())) == set(map(tuple, rif[chiave].to_numpy())), nome
 
-        # pre_symptom_value uguale, tranne la Mutual Information degli attributi numerici.
+        # pre_symptom_value uguale a quello di riferimento.
         unione = df.merge(rif, on=chiave, suffixes=("", "_rif"))
-        mi_numerica = ((unione["symptom_name"] == "Mutual Information")
-                       & unione["sensitive_attr_analyzed"].isin(pulito.numerici))
-        confronto = unione[~mi_numerica]
-        uguali = np.isclose(confronto["pre_symptom_value"], confronto["pre_symptom_value_rif"],
+        uguali = np.isclose(unione["pre_symptom_value"], unione["pre_symptom_value_rif"],
                             rtol=1e-9, atol=1e-12, equal_nan=True)
-        assert uguali.all(), f"pre_symptom_value diverso in {nome}:\n{confronto[~uguali][chiave]}"
+        assert uguali.all(), f"pre_symptom_value diverso in {nome}:\n{unione[~uguali][chiave]}"
 
     # I5 Garanzia minima: ogni esecuzione lascia intatti i file che trova in results/.
     for esecuzione in procedura.uc01.values():

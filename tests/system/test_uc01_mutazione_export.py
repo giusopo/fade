@@ -2,6 +2,7 @@
 
 import pandas as pd
 import pytest
+import re
 
 def _info(esito):
     return f"\ncode={esito.returncode}\nstdout:\n{esito.stdout[-2500:]}\nstderr:\n{esito.stderr[-2500:]}"
@@ -34,7 +35,21 @@ def test_tc_s07_flusso_completo_mini(nuova_copia):
 
 def test_tc_s10_errore_su_un_operatore_non_interrompe_flusso(nuova_copia):
     copia = nuova_copia()
-    esito = copia.esegui_main("mini_one.csv", "y", "1")
+    # Sostituisce WordNet con un corpus vuoto: il caso verifica l'errore di
+    # category_flip, senza dipendere da download o corpus installato localmente.
+    import os
+    fake_nltk = copia.radice / "fake_nltk"
+    fake_nltk.mkdir()
+    (fake_nltk / "sitecustomize.py").write_text(
+        "import nltk\n"
+        "nltk.download = lambda *args, **kwargs: True\n"
+        "import nltk.corpus\n"
+        "from types import SimpleNamespace\n"
+        "nltk.corpus.wordnet = SimpleNamespace(synsets=lambda word: [])\n",
+        encoding="utf-8",
+    )
+    path_python = str(fake_nltk) + os.pathsep + os.environ.get("PYTHONPATH", "")
+    esito = copia.esegui_main("mini_one.csv", "y", "1", {"PYTHONPATH": path_python})
     assert esito.returncode == 0, _info(esito)
     assert "Error applying category_flip to 'const': Feature const must have at least 2 categories for flipping." in esito.stdout
     assert "Total mutations applied: 5" in esito.stdout
@@ -57,7 +72,8 @@ def test_tc_s11_wordnet_non_disponibile(nuova_copia, monkeypatch, tmp_path):
     esito = copia.esegui_main("mini_cat.csv", "y", "1")
     assert esito.returncode == 0, _info(esito)
     assert esito.stdout.count("Error applying replace_synonyms") == 2, _info(esito)
-    assert "Resource wordnet not found" in esito.stdout
+    testo = re.sub(r"\x1b\[[0-9;]*m", "", esito.stdout + esito.stderr)
+    assert "Resource wordnet not found" in testo
     risultati = copia.file_risultati_nuovi("mini_cat.csv")
     assert len(risultati) == 1
     df = pd.read_csv(risultati[0])

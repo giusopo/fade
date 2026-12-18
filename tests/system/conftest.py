@@ -13,6 +13,7 @@ import hashlib
 import itertools
 import os
 import shutil
+import site
 import subprocess
 import sys
 from pathlib import Path
@@ -53,20 +54,25 @@ class Copia:
 
     # --- esecuzione ------------------------------------------------------
 
-    def esegui(self, script, input_testo=None):
+    def esegui(self, script, input_testo=None, env_extra=None):
         env = dict(os.environ)
         # Su Windows lo stdout rediretto userebbe cp1252 e i «✓» di main.py
         # solleverebbero UnicodeEncodeError; su Linux UTF-8 è già il default.
         env["PYTHONIOENCODING"] = "utf-8"
+        # HOME può essere isolata nei test NLTK; mantieni raggiungibile il
+        # site-packages utente dell'interprete usato dal processo figlio.
+        env["PYTHONUSERBASE"] = site.getuserbase()
+        if env_extra:
+            env.update(env_extra)
         return subprocess.run(
             [sys.executable, str(HARNESS), str(self.radice / script)],
             input=input_testo, capture_output=True, text=True, encoding="utf-8",
             cwd=self.radice, env=env, timeout=900,
         )
 
-    def esegui_main(self, nome_file, target, etichetta):
+    def esegui_main(self, nome_file, target, etichetta, env_extra=None):
         """UC-01: risposte nell'ordine nome del file, target, etichetta positiva."""
-        return self.esegui("src/main.py", f"{nome_file}\n{target}\n{etichetta}\n")
+        return self.esegui("src/main.py", f"{nome_file}\n{target}\n{etichetta}\n", env_extra)
 
     def esegui_analisi(self):
         """UC-02."""

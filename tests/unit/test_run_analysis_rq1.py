@@ -1,6 +1,6 @@
 """Casi di unità di S9 aggregate_results (src/statistical_analysis/run_analysis_rq1.py): UT-50.
 
-Rami di riferimento (documento interno §3.1): R33 e R34. RESULTS_DIR punta a
+Rami di riferimento: R33 e R34. RESULTS_DIR punta a
 una cartella temporanea, così il caso non tocca results/ della copia isolata.
 """
 

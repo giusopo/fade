@@ -1,6 +1,6 @@
 """Casi di unità di S6 DataPreprocessor (src/data/preprocessor.py): UT-04…UT-15.
 
-Rami di riferimento (documento interno §3.1): da R04 a R19. Tutti i casi sono
+Rami di riferimento: da R04 a R19. Tutti i casi sono
 white-box: S6 non è descritto in RE §6.
 """
 
@@ -103,7 +103,7 @@ def df_quattro_tipi():
         "reale": [1.5, 2.5, 3.5],
         "testo_2": ["a", "b", "a"],
         "testo_3": ["a", "b", "c"],
-        # Colonna in più, indicata nel §3.1 del documento interno per coprire
+        # Colonna in più, per coprire
         # il ramo falso di L85: nessuno dei tre tipi riconosciuti.
         "data": pd.to_datetime(["2026-01-01", "2026-01-02", "2026-01-03"]),
     })

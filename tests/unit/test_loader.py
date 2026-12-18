@@ -1,6 +1,6 @@
 """Casi di unità di S5 load_dataset (src/data/loader.py): UT-01…UT-03.
 
-Rami di riferimento (documento interno §3.1): R01 L14 vero, R02 L14 falso con
+Rami di riferimento: R01 L14 vero, R02 L14 falso con
 lettura riuscita, R03 except di L21.
 """
 

@@ -1,8 +1,8 @@
 """Casi di unità di S3 SymptomCalculator e funzioni di diversità
 (src/analysis/symptom_calculator.py): UT-17…UT-35.
 
-White-box (documento interno §4.2): UT-21, UT-22, UT-25, rami da R20 a R24.
-Black-box (documento interno §4.3): UT-17…UT-20, UT-23, UT-24, UT-26…UT-35,
+White-box: UT-21, UT-22, UT-25, rami da R20 a R24.
+Black-box: UT-17…UT-20, UT-23, UT-24, UT-26…UT-35,
 classi e valori limite di RE §6.1 e §6.2.
 """
 

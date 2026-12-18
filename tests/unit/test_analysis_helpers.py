@@ -1,6 +1,6 @@
 """Casi di unità di S4 get_applicable_operators (src/utils/analysis_helpers.py): UT-16.
 
-Classi di riferimento (documento interno §3.2, RE §6.3): CE01 colonna numerica
+Classi di riferimento (RE §6.3): CE01 colonna numerica
 non intera, CE02 colonna non numerica, CE03 colonna categoriale codificata con
 interi.
 """

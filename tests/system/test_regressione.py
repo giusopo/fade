@@ -1,4 +1,4 @@
-"""Casi di regressione della parte C: da RG-01 a RG-04 (documento interno §4.5).
+"""Casi di regressione della parte C: da RG-01 a RG-04.
 
 Realizzano l'oracolo di regressione basato sugli output di riferimento (TP
 §3.4). La procedura di RG-02 esegue, in una sola copia isolata con results/

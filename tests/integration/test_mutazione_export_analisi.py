@@ -21,9 +21,11 @@ def _esporta_flusso(importa, copia_isolata, nome_dataset, seme=67):
     baseline = {f: base_calc.calculate_symptoms_for_feature(f) for f in features}
     mutatore = MutationOperator(df)
     entries = []
+    numero_esperimenti = 0
     for feature in features:
         tipo = "numeric" if pd.api.types.is_numeric_dtype(df[feature]) else "categorical"
         for nome_op in ops(feature, df):
+            numero_esperimenti += 1
             mutato = getattr(mutatore, nome_op)(feature)
             calc = Calculator(mutato, target, 1)
             for sensibile in features:
@@ -36,7 +38,7 @@ def _esporta_flusso(importa, copia_isolata, nome_dataset, seme=67):
                     **{f"post_{k}": v for k, v in post.items()},
                 })
     path = export(entries, nome_dataset)
-    return Path(path), len(entries)
+    return Path(path), numero_esperimenti
 
 
 from pathlib import Path
@@ -54,6 +56,15 @@ def test_it02_s3_verso_s7_mini_num(importa, copia_isolata):
 
 
 def test_it03_s7_verso_s9_mini_cat(importa, copia_isolata, monkeypatch):
+    from types import SimpleNamespace
+    import shutil
+    mutazione = importa("mutation.mutation_operator")
+    monkeypatch.setattr(mutazione, "wordnet", SimpleNamespace(synsets=lambda parola: []))
+    # La fixture comune copia i risultati legacy del repository; IT-03 deve
+    # analizzare soltanto il file appena prodotto da questo caso.
+    risultati_dir = copia_isolata / "results"
+    shutil.rmtree(risultati_dir)
+    risultati_dir.mkdir()
     results, esperimenti = _esporta_flusso(importa, copia_isolata, "mini_cat.csv")
     assert esperimenti == 6
     modulo = importa("statistical_analysis.run_analysis_rq1")

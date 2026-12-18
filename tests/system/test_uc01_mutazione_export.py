@@ -1,8 +1,10 @@
 """Casi di sistema della parte C: TC-S06, S07, S10, S11, S13 e S14."""
 
+import re
+import sys
+
 import pandas as pd
 import pytest
-import re
 
 def _info(esito):
     return f"\ncode={esito.returncode}\nstdout:\n{esito.stdout[-2500:]}\nstderr:\n{esito.stderr[-2500:]}"
@@ -27,9 +29,10 @@ def test_tc_s07_flusso_completo_mini(nuova_copia):
                               attributi_numerici={"age", "grade"})
     assert len(df) == 460
     assert set(df["column_type"]) == {"numeric", "categorical"}
-    cartelle = [p for p in copia.results.glob("feature_*_*") if p.is_dir()]
-    assert len(cartelle) == 4
-    assert sum(1 for p in copia.results.rglob("transformed_*.csv")) == 10
+    # La copia contiene output versionati: contiamo solo quelli prodotti qui.
+    trasformati = copia.dataset_trasformati_nuovi()
+    assert len({p.parent for p in trasformati.values()}) == 4
+    assert len(trasformati) == 10
     copia.verifica_i5()
 
 
@@ -61,6 +64,10 @@ def test_tc_s10_errore_su_un_operatore_non_interrompe_flusso(nuova_copia):
     copia.verifica_i5()
 
 
+# TP §4 esclude da Windows i casi che simulano l'assenza del corpus WordNet:
+# NLTK può cercarlo anche in %APPDATA%\nltk_data.
+@pytest.mark.skipif(sys.platform == "win32",
+                    reason="TP §4: l'assenza di WordNet si simula solo su Linux")
 def test_tc_s11_wordnet_non_disponibile(nuova_copia, monkeypatch, tmp_path):
     copia = nuova_copia()
     home = tmp_path / "home"

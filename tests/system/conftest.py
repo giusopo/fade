@@ -167,6 +167,14 @@ def nuova_copia(tmp_path, fabbrica_copie):
         shutil.rmtree(radice, ignore_errors=True)
 
 
+@pytest.fixture(scope="session")
+def supporto_sistema():
+    """La classe Copia, le 12 colonne e la chiave di riga di results_*.csv.
+    Servono alle fixture con scope più ampio di nuova_copia: i casi di
+    regressione condividono un'esecuzione della procedura di RG-02."""
+    return SimpleNamespace(Copia=Copia, colonne=COLONNE_RISULTATI, chiave=CHIAVE_RIGA)
+
+
 # --- file di risultati di UC-02 (TCS §2.2) ---------------------------------
 
 def riga_risultati(d, k, sintomo, pre, post):

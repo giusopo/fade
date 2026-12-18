@@ -1,0 +1,15 @@
+{
+  "seme": 67,
+  "python": "3.12",
+  "sistema": "Windows AMD64",
+  "librerie": {
+    "pandas": "2.3.3",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "statsmodels": "0.15.0",
+    "nltk": "3.10.4"
+  },
+  "commit": "e2b645c3708c8617cbceecba0307d89ddb02ef73",
+  "data": "2026-12-18"
+}

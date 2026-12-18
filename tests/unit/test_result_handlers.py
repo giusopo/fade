@@ -28,6 +28,8 @@ def test_ut47_export_senza_sintomi_esportabili(handlers, tmp_path, monkeypatch):
 @pytest.mark.blackbox
 def test_ut48_export_schema_delta_e_percentuale_con_pre_zero(handlers, tmp_path, monkeypatch):
     monkeypatch.setattr(handlers.os.path, "abspath", lambda _: str(tmp_path / "src/utils/result_handlers.py"))
+    (tmp_path / "src" / "utils").mkdir(parents=True)
+    (tmp_path / "results").mkdir()
     entry = {"mutation_source_feature": "x", "dataset": "zz.csv",
              "mutation_source_feature_type": "numeric", "mutation_type": "scale_values",
              "sensitive_attr_analyzed": "x", "pre_A": 2, "post_A": 3,

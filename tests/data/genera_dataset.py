@@ -64,7 +64,7 @@ def genera():
     scrivi("mini_cat.csv", ["color", "job", "y"], base)
     scrivi("mini_one.csv", ["color", "const", "y"],
            [{"color": r["color"], "const": "x", "y": r["y"]} for r in base])
-    scrivi("mini_y12.csv", ["age", "grade", "color", "job", "y"],
+    scrivi("mini_y12.csv", ["age", "color", "y"],
            [{**r, "y": r["y"] + 1} for r in base])
     scrivi("only_y.csv", ["y"], [{"y": r["y"]} for r in base])
     scrivi("header_only.csv", ["age", "color", "y"], [])

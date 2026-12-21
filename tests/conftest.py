@@ -21,6 +21,25 @@ DATI_TEST = RADICE_REPO / "tests" / "data"
 # (from data.loader import load_dataset).
 PACKAGE_FADE = ("data", "analysis", "mutation", "utils", "statistical_analysis", "main")
 
+# Ordine di esecuzione di TP §3.4: unità, integrazione, sistema e, per ultimo,
+# il confronto con gli output di riferimento (marker regressione).
+LIVELLI = ("unit", "integration", "system")
+
+
+def pytest_collection_modifyitems(items):
+    """Esegue i test nell'ordine di TP §3.4. L'ordinamento è stabile: dentro
+    ogni livello resta l'ordine in cui pytest raccoglie i test."""
+    def livello(item):
+        if item.get_closest_marker("regressione"):
+            return len(LIVELLI)
+        try:
+            cartella = item.path.resolve().relative_to(RADICE_REPO / "tests").parts[0]
+        except ValueError:
+            return len(LIVELLI)
+        return LIVELLI.index(cartella) if cartella in LIVELLI else len(LIVELLI)
+
+    items.sort(key=livello)
+
 
 def crea_copia_isolata(destinazione, con_results=True):
     """Copia src/, data/ e results/ in destinazione e restituisce la radice.

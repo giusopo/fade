@@ -64,7 +64,7 @@ def dati_ut23(invertiti=False):
 
 @pytest.mark.blackbox
 def test_ut17_gini_serie_vuota_frequenze_uguali_e_diverse(symptom_calculator):
-    """UT-17, VL01, CE04, CE05: serie vuota, frequenze [2, 2] e [1, 3]."""
+    """UT-17, CE35, CE04, CE05: serie vuota, frequenze [2, 2] e [1, 3]."""
     gini = symptom_calculator.calculate_gini_inequality
 
     vuota = gini(pd.Series([], dtype=object))
@@ -102,7 +102,7 @@ def test_ut19_simpson_frequenze_uguali_e_un_valore(symptom_calculator):
 
 @pytest.mark.blackbox
 def test_ut20_imbalance_ratio_serie_vuota_e_frequenze_diverse(symptom_calculator):
-    """UT-20, VL05, CE07: serie vuota e frequenze [1, 3]."""
+    """UT-20, CE36, CE07: serie vuota e frequenze [1, 3]."""
     imbalance_ratio = symptom_calculator.calculate_imbalance_ratio
 
     vuota = imbalance_ratio(pd.Series([], dtype=object))
@@ -276,7 +276,7 @@ def test_ut31_sintomi_categoria_con_apostrofo(symptom_calculator):
 
 @pytest.mark.blackbox
 def test_ut32_sintomi_target_sempre_zero(symptom_calculator):
-    """UT-32, VL10: x = 0…39, target sempre 0."""
+    """UT-32, CE37: x = 0…39, target sempre 0."""
     df = pd.DataFrame({"x": list(range(40)), "y": [0] * 40})
 
     sintomi = symptom_calculator.SymptomCalculator(df, "y").calculate_symptoms_for_feature("x")

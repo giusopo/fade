@@ -49,7 +49,7 @@ def test_ut47_export_senza_sintomi_esportabili(handlers, cartella_results):
 
 @pytest.mark.blackbox
 def test_ut48_export_schema_delta_e_percentuale_con_pre_zero(handlers, cartella_results):
-    """UT-48, CE34, VL15: results_zz_<timestamp>.csv in results/, 12 colonne,
+    """UT-48, CE34, CE38: results_zz_<timestamp>.csv in results/, 12 colonne,
     righe solo per A e B; B con pre 0 ha % 0 (caratterizzazione di PR-02)."""
     entry = {"mutation_source_feature": "x", "dataset": "zz.csv",
              "mutation_source_feature_type": "numeric", "mutation_type": "scale_values",

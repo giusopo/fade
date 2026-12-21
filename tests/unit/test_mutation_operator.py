@@ -118,7 +118,7 @@ def test_ut39_scale_float_e_intero(operator, dati_s2):
 
 @pytest.mark.blackbox
 def test_ut40_category_flip_con_valori_mancanti(operator, dati_s2, importa):
-    """UT-40, CE24, CE25: valori tra le 4 categorie, almeno una riga cambiata,
+    """UT-40, CE24: valori tra le 4 categorie, almeno una riga cambiata,
     altre colonne invariate; con 10 mancanti nessuna eccezione.
 
     FADE applica gli operatori solo al dataset pulito: main.py chiama prima
@@ -127,7 +127,8 @@ def test_ut40_category_flip_con_valori_mancanti(operator, dati_s2, importa):
     segue la stessa sequenza: le 10 righe vengono eliminate e il flip lavora
     sulle 90 restanti, senza produrre valori mancanti. Su dati non puliti
     category_flip userebbe il mancante come categoria di destinazione: è fuori
-    dall'uso previsto e il caso non lo verifica.
+    dall'uso previsto e il caso non lo verifica: la classe CE25 (colonna con
+    valori mancanti) non arriva all'operatore (DI §3.2).
     """
     random.seed(67)
     originale = dati_s2.copy()

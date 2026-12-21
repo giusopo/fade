@@ -174,6 +174,7 @@ Useful subsets:
 .\.venv\Scripts\python.exe -m pytest tests/unit tests/integration   # seconds
 .\.venv\Scripts\python.exe -m pytest -m "not regressione"            # skips the 7-minute regression run
 .\.venv\Scripts\python.exe -m pytest -m regressione                  # regression tests only
+.\.venv\Scripts\python.exe -m pytest --cov                           # whole suite with statement and branch coverage (.coveragerc)
 ```
 
 The reference outputs in `tests/baseline/` are regenerated only on purpose,

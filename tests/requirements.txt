@@ -1,7 +1,11 @@
 # Test tools, pinned to the versions the suite was verified with on
 # Windows and Linux (CPython 3.12). Install them on top of FADE's own
 # dependencies: pip install -r requirements-lock.txt -r tests/requirements.txt
+# coverage and pytest-cov measure statement and branch coverage with the
+# settings in .coveragerc (python -m pytest --cov); verified on Linux.
+coverage==7.18.0
 iniconfig==2.3.1
 pluggy==1.7.0
 pygments==2.21.0
 pytest==9.2.0
+pytest-cov==7.1.0

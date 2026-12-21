@@ -196,13 +196,12 @@ FADE applies a set of mutation operators to each non-target feature and evaluate
 - `src/data/preprocessor.py`: Required preprocessing:
   - Removes rows with missing values (`?` treated as missing).
   - Drops configured ignored features.
-  - Applies one-hot encoding when needed.
 - `src/analysis/symptom_calculator.py`: Computes 13 dataset-level fairness, distribution, and correlation symptoms across inferred groups.
 - `src/mutation/mutation_operator.py`: Implements mutation operators:
   - Numeric: increment/decrement, scaling.
   - Categorical/Textual: category flip, synonym replacement, noise injection.
 - `src/utils/result_handlers.py`: Exports streamlined results CSV per dataset.
-- `src/utils/file_utils.py`: Creates feature-specific directories and exports transformed datasets.
+- `src/utils/file_utils.py`: Creates feature-specific directories (`src/main.py` exports the transformed datasets into them).
 - `src/utils/analysis_helpers.py`: Maps applicable mutation operators based on feature data types.
 - `src/statistical_analysis/run_analysis_rq1.py`: Automated statistical analysis evaluating symptom sensitivity (Wilcoxon Signed-Rank Test + rank-biserial effect size with FDR Benjamini-Hochberg adjustment) and Composite Fragility Score (CFS) ranking.
 

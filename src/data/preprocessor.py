@@ -10,7 +10,6 @@ class DataPreprocessor:
     This preprocessor implements the FADE framework's strict preprocessing requirements:
     1. Remove specified ignored features (e.g. identifiers)
     2. Remove all missing values from datasets
-    3. Apply one-hot encoding to categorical columns
     
     No additional preprocessing steps (outlier detection, scaling, normalization, etc.) 
     are performed, ensuring compliance with FADE's methodology.
@@ -168,87 +167,6 @@ class DataPreprocessor:
         
         return df_cleaned
     
-    def encode_categorical_features(self, df: pd.DataFrame) -> pd.DataFrame:
-        """
-        Apply one-hot encoding to categorical columns.
-        
-        Args:
-            df: Input DataFrame
-            
-        Returns:
-            DataFrame with one-hot encoded categorical features
-        """
-        df_encoded = df.copy()
-        
-        # Find categorical columns
-        categorical_cols = [col for col, info in self.feature_types.items() 
-                          if info['type'] == 'categorical' or info['type'] == 'boolean']
-        
-        if not categorical_cols:
-            return df_encoded
-        
-        # Apply one-hot encoding
-        df_encoded = pd.get_dummies(df_encoded, columns=categorical_cols, prefix=categorical_cols)
-        
-        encoded_count = len(df_encoded.columns) - len(df.columns)
-        self.preprocessing_info['categorical_encoded'] = encoded_count
-                
-        return df_encoded
-    
-    def fit(self, df: pd.DataFrame):
-        """Analyze the dataset to identify feature types."""
-        self.feature_types = self.identify_feature_types(df)
-        return self
-        
-    def transform(self, df: pd.DataFrame, dataset_name: str = None):
-        """
-        Apply required preprocessing steps: feature exclusion, missing value removal, and one-hot encoding.
-        """
-        df_processed = df.copy()
-        
-        # Step 0: Drop ignored features
-        df_processed = self.drop_ignored_features(df_processed, dataset_name)
-        
-        # Step 1: Remove all missing values
-        df_processed = self.handle_missing_values(df_processed)
-        
-        # Step 2: Apply one-hot encoding to categorical columns
-        df_processed = self.encode_categorical_features(df_processed)
-        
-        return df_processed, self.preprocessing_info
-    
-    def fit_transform(self, df: pd.DataFrame, dataset_name: str = None):
-        """
-        Fit and transform the dataset in one step.
-        """
-        if not isinstance(df, pd.DataFrame):
-            raise TypeError("Input must be a pandas DataFrame")
-            
-        try:
-            # Note: fit() identifies types on the raw df. 
-            # If we drop columns in transform, we might have identified types for dropped columns.
-            # It's better to drop first, then identify types.
-            
-            # Custom pipeline here to ensure correct order:
-            df_processed = df.copy()
-            
-            # 1. Drop features
-            df_processed = self.drop_ignored_features(df_processed, dataset_name)
-            
-            # 2. Identify types on the potentially smaller dataframe
-            self.fit(df_processed)
-            
-            # 3. Handle missing
-            df_processed = self.handle_missing_values(df_processed)
-            
-            # 4. Encode
-            df_processed = self.encode_categorical_features(df_processed)
-            
-            return df_processed, self.preprocessing_info
-            
-        except Exception as e:
-            raise
-            
     def clean_data_only(self, df: pd.DataFrame, dataset_name: str = None):
         """
         Apply feature exclusion and missing value removal without one-hot encoding.
@@ -282,52 +200,3 @@ class DataPreprocessor:
         df_cleaned = self.handle_missing_values(df_cleaned)
         
         return df_cleaned, self.preprocessing_info
-    
-    def apply_temporary_encoding(self, df: pd.DataFrame):
-        """
-        Apply one-hot encoding temporarily for symptom calculation.
-        
-        This method applies one-hot encoding to a cleaned dataset
-        for the purpose of calculating bias symptoms, but doesn't
-        modify the original preprocessing info.
-        
-        Args:
-            df: Input DataFrame (should be already cleaned)
-            
-        Returns:
-            pd.DataFrame: DataFrame with one-hot encoded categorical features
-        """
-        if not isinstance(df, pd.DataFrame):
-            raise TypeError("Input must be a pandas DataFrame")
-            
-        # Make sure feature types are identified
-        if not self.feature_types:
-            self.identify_feature_types(df)
-            
-        # Apply one-hot encoding without modifying preprocessing_info
-        df_encoded = df.copy()
-        
-        # Find categorical columns
-        categorical_cols = [col for col, info in self.feature_types.items() 
-                          if info['type'] == 'categorical' or info['type'] == 'boolean']
-        
-        if categorical_cols:
-            # Apply one-hot encoding
-            df_encoded = pd.get_dummies(df_encoded, columns=categorical_cols, prefix=categorical_cols)
-        
-        return df_encoded
-
-    def get_preprocessing_summary(self) -> Dict[str, Any]:
-        """
-        Return a summary of preprocessing steps applied.
-        
-        Returns:
-            Dictionary containing preprocessing statistics
-        """
-        return {
-            'preprocessing_steps_applied': ['feature_exclusion', 'missing_value_removal', 'one_hot_encoding'],
-            'features_ignored': self.preprocessing_info['features_ignored'],
-            'missing_values_removed': self.preprocessing_info['missing_handled'],
-            'categorical_features_encoded': self.preprocessing_info['categorical_encoded'],
-            'feature_types_identified': len(self.feature_types),
-        }

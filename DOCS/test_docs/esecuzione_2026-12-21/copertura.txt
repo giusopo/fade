@@ -1,13 +1,13 @@
 Name                                           Stmts   Miss Branch BrPart  Cover   Missing
 ------------------------------------------------------------------------------------------
-src/analysis/symptom_calculator.py               135      4     42      2    97%   28, 130, 229-230
+src/analysis/symptom_calculator.py               134      4     42      2    97%   27, 129, 228-229
 src/data/loader.py                                11      0      2      0   100%
-src/data/preprocessor.py                          77      2     28      1    97%   86-87
-src/main.py                                      143      3     50      4    96%   16->exit, 124-125, 179, 201->226
+src/data/preprocessor.py                          77      2     28      1    97%   85-86
+src/main.py                                      142      3     50      4    96%   15->exit, 123-124, 178, 200->225
 src/mutation/mutation_operator.py                174      1     82      2    99%   214, 330->328
-src/statistical_analysis/run_analysis_rq1.py      95      0     24      2    98%   119->exit, 157->162
+src/statistical_analysis/run_analysis_rq1.py      94      0     24      2    98%   118->exit, 156->161
 src/utils/analysis_helpers.py                      5      0      2      0   100%
-src/utils/file_utils.py                            7      0      0      0   100%
+src/utils/file_utils.py                            5      0      0      0   100%
 src/utils/result_handlers.py                      29      0     12      1    98%   24->23
 ------------------------------------------------------------------------------------------
-TOTAL                                            676     10    242     12    98%
+TOTAL                                            671     10    242     12    98%

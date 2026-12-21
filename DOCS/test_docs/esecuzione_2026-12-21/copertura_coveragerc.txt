@@ -1,24 +1,14 @@
+# Copertura di statement e rami (TP §3.4, §4): python -m pytest --cov
 [run]
 branch = True
+# I test di sistema eseguono FADE in processi figli, su copie di src/ in
+# cartelle temporanee: si misurano anche quelli.
 parallel = True
 patch = subprocess
-data_file = /home/claude/run/out2/cov/.coverage
 include = */src/*
 
 [paths]
+# Le copie isolate si riconducono a src/ del repository.
 source =
-    /home/claude/run/fade/src/
+    src/
     */src/
-
-[report]
-# Le 9 unità non raggiungibili (RE §4.2), escluse come da TP §2 e §3.4.
-exclude_also =
-    def encode_categorical_features\(
-    def fit\(
-    def transform\(
-    def fit_transform\(
-    def apply_temporary_encoding\(
-    def get_preprocessing_summary\(
-    def get_user_defined_conditions\(
-    def export_transformed_datasets_hierarchical\(
-    def generate_comprehensive_final_dataset\(

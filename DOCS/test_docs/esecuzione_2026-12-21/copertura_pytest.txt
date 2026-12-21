@@ -6,291 +6,36 @@ testpaths: tests
 plugins: cov-7.1.0
 collected 103 items
 
-tests/integration/test_acquisizione.py .                                 [  0%]
-tests/integration/test_mutazione_export_analisi.py ..                    [  2%]
-tests/system/test_regressione.py ....                                    [  6%]
-tests/system/test_uc01_dati_in_ingresso.py ........                      [ 14%]
-tests/system/test_uc01_frame_normali.py ...............                  [ 29%]
-tests/system/test_uc01_mutazione_export.py ......                        [ 34%]
-tests/system/test_uc02_contenuto_risultati.py .......                    [ 41%]
-tests/system/test_uc02_file_presenti.py ..                               [ 43%]
-tests/unit/test_analysis_helpers.py ...                                  [ 46%]
-tests/unit/test_file_utils.py .                                          [ 47%]
-tests/unit/test_loader.py ...                                            [ 50%]
-tests/unit/test_mutation_operator.py ..........                          [ 60%]
-tests/unit/test_preprocessor.py ................                         [ 75%]
-tests/unit/test_result_handlers.py ...                                   [ 78%]
-tests/unit/test_run_analysis_rq1.py .                                    [ 79%]
-tests/unit/test_symptom_calculator.py .....................              [100%]
+tests/unit/test_analysis_helpers.py ...                                  [  2%]
+tests/unit/test_file_utils.py .                                          [  3%]
+tests/unit/test_loader.py ...                                            [  6%]
+tests/unit/test_mutation_operator.py ..........                          [ 16%]
+tests/unit/test_preprocessor.py ................                         [ 32%]
+tests/unit/test_result_handlers.py ...                                   [ 34%]
+tests/unit/test_run_analysis_rq1.py .                                    [ 35%]
+tests/unit/test_symptom_calculator.py .....................              [ 56%]
+tests/integration/test_acquisizione.py .                                 [ 57%]
+tests/integration/test_mutazione_export_analisi.py ..                    [ 59%]
+tests/system/test_uc01_dati_in_ingresso.py ........                      [ 66%]
+tests/system/test_uc01_frame_normali.py ...............                  [ 81%]
+tests/system/test_uc01_mutazione_export.py ......                        [ 87%]
+tests/system/test_uc02_contenuto_risultati.py .......                    [ 94%]
+tests/system/test_uc02_file_presenti.py ..                               [ 96%]
+tests/system/test_regressione.py ....                                    [100%]
 
 =============================== warnings summary ===============================
-tests/integration/test_acquisizione.py: 2 warnings
-tests/integration/test_mutazione_export_analisi.py: 2 warnings
 tests/unit/test_mutation_operator.py: 3 warnings
 tests/unit/test_preprocessor.py: 16 warnings
-  /tmp/pytest-of-root/pytest-5/copia0/fade/src/data/preprocessor.py:77: DeprecationWarning: is_categorical_dtype is deprecated and will be removed in a future version. Use isinstance(dtype, pd.CategoricalDtype) instead
+tests/integration/test_acquisizione.py: 2 warnings
+tests/integration/test_mutazione_export_analisi.py: 2 warnings
+  /tmp/pytest-of-root/pytest-9/copia0/fade/src/data/preprocessor.py:76: DeprecationWarning: is_categorical_dtype is deprecated and will be removed in a future version. Use isinstance(dtype, pd.CategoricalDtype) instead
     elif pd.api.types.is_categorical_dtype(df[col]) or df[col].dtype == 'object':
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 ==================================== PASSES ====================================
-_______________________ test_it01_acquisizione_mini_csv ________________________
------------------------------ Captured stdout call -----------------------------
-Dataset successfully loaded from /tmp/pytest-of-root/pytest-5/copia0/fade/data/mini.csv
-Dropping ignored features for mini.csv: ['id']
-________________________ test_it02_s3_verso_s7_mini_num ________________________
------------------------------ Captured stdout call -----------------------------
-Dataset successfully loaded from /tmp/pytest-of-root/pytest-5/copia0/fade/data/mini_num.csv
-
-============================================================
-COMPARISON: Increment/Decrement Feature on feature 'age'
-============================================================
-Modified 12 rows out of 60 total rows
-============================================================
-
-PRE- AND POST-CHANGE COMPARISON:
-------------------------------------------------------------
-Row    0: 27 → 28
-Row    2: 41 → 39
-Row    9: 49 → 48
-Row   10: 56 → 55
-Row   18: 30 → 28
-Row   20: 44 → 44
-Row   21: 51 → 51
-Row   37: 40 → 41
-Row   38: 47 → 48
-Row   42: 34 → 32
-Row   45: 55 → 56
-Row   46: 21 → 21
-
-============================================================
-
-
-============================================================
-COMPARISON: Scale Values on feature 'age'
-============================================================
-Modified 12 rows out of 60 total rows
-============================================================
-
-PRE- AND POST-CHANGE COMPARISON:
-------------------------------------------------------------
-Row    6: 28 → 23
-Row   10: 56 → 54
-Row   13: 36 → 31
-Row   18: 30 → 35
-Row   31: 39 → 46
-Row   35: 26 → 29
-Row   46: 21 → 22
-Row   49: 42 → 34
-Row   50: 49 → 41
-Row   51: 56 → 49
-Row   54: 36 → 43
-Row   55: 43 → 42
-
-============================================================
-
-
-============================================================
-COMPARISON: Increment/Decrement Feature on feature 'grade'
-============================================================
-Modified 12 rows out of 60 total rows
-============================================================
-
-PRE- AND POST-CHANGE COMPARISON:
-------------------------------------------------------------
-Row    5: 2 → 1
-Row    8: 5 → 4
-Row   16: 3 → 2
-Row   18: 5 → 4
-Row   21: 3 → 3
-Row   25: 2 → 2
-Row   27: 4 → 3
-Row   32: 4 → 4
-Row   34: 1 → 1
-Row   44: 1 → 0
-Row   46: 3 → 3
-Row   53: 5 → 5
-
-============================================================
-
-
-============================================================
-COMPARISON: Scale Values on feature 'grade'
-============================================================
-Modified 12 rows out of 60 total rows
-============================================================
-
-PRE- AND POST-CHANGE COMPARISON:
-------------------------------------------------------------
-Row    6: 3 → 3
-Row    8: 5 → 5
-Row   19: 1 → 1
-Row   22: 4 → 4
-Row   26: 3 → 3
-Row   28: 5 → 5
-Row   29: 1 → 1
-Row   40: 2 → 2
-Row   42: 4 → 3
-Row   43: 5 → 4
-Row   46: 3 → 3
-Row   58: 5 → 4
-
-============================================================
-
-
-✓ Streamlined results exported: /tmp/pytest-of-root/pytest-5/copia0/fade/src/utils/../../results/results_mini_num_20261221_152214.csv
-________________________ test_it03_s7_verso_s9_mini_cat ________________________
------------------------------ Captured stdout call -----------------------------
-Dataset successfully loaded from /tmp/pytest-of-root/pytest-5/copia0/fade/data/mini_cat.csv
-
-============================================================
-COMPARISON: Category Flip on feature 'color'
-============================================================
-Modified 9 rows out of 60 total rows
-============================================================
-
-PRE- AND POST-CHANGE COMPARISON:
-------------------------------------------------------------
-Row    6: green → red
-Row    9: green → red
-Row   11: red → green
-Row   23: red → blue
-Row   39: green → red
-Row   40: blue → green
-Row   46: blue → green
-Row   56: red → green
-Row   58: blue → red
-
-============================================================
-
-
-============================================================
-COMPARISON: Replace Synonyms on feature 'color'
-============================================================
-Modified 6 rows out of 60 total rows
-============================================================
-
-PRE- AND POST-CHANGE COMPARISON:
-------------------------------------------------------------
-Row    6: green → common
-Row    8: red → flushed
-Row   16: blue → aristocratic
-Row   29: red → carmine
-Row   32: red → Bolshevik
-Row   48: green → Green River
-
-============================================================
-
-
-============================================================
-COMPARISON: Add Noise on feature 'color'
-============================================================
-Modified 6 rows out of 60 total rows
-============================================================
-
-PRE- AND POST-CHANGE COMPARISON:
-------------------------------------------------------------
-Row    2: red → reed
-Row    9: green → grenev
-Row   35: red → reed
-Row   43: blue → lluer
-Row   47: red → reed
-Row   49: blue → lluer
-
-============================================================
-
-
-============================================================
-COMPARISON: Category Flip on feature 'job'
-============================================================
-Modified 8 rows out of 60 total rows
-============================================================
-
-PRE- AND POST-CHANGE COMPARISON:
-------------------------------------------------------------
-Row    5: farmer → nurse
-Row   12: nurse → teacher
-Row   15: teacher → doctor
-Row   23: teacher → doctor
-Row   29: farmer → doctor
-Row   30: doctor → teacher
-Row   36: nurse → teacher
-Row   50: doctor → farmer
-
-============================================================
-
-
-============================================================
-COMPARISON: Replace Synonyms on feature 'job'
-============================================================
-Modified 6 rows out of 60 total rows
-============================================================
-
-PRE- AND POST-CHANGE COMPARISON:
-------------------------------------------------------------
-Row    4: nurse → give suck
-Row   10: doctor → MD
-Row   22: doctor → sophisticate
-Row   24: nurse → hold
-Row   29: farmer → Fannie Farmer
-Row   56: nurse → suckle
-
-============================================================
-
-
-============================================================
-COMPARISON: Add Noise on feature 'job'
-============================================================
-Modified 6 rows out of 60 total rows
-============================================================
-
-PRE- AND POST-CHANGE COMPARISON:
-------------------------------------------------------------
-Row   24: nurse → nursoe
-Row   25: farmer → fadrmej
-Row   49: farmer → fadrmej
-Row   52: nurse → nursoe
-Row   55: teacher → tecaehrd
-Row   59: teacher → tecaehrd
-
-============================================================
-
-
-✓ Streamlined results exported: /tmp/pytest-of-root/pytest-5/copia0/fade/src/utils/../../results/results_mini_cat_20261221_152218.csv
-================================================================================
-   FADE - NORMALIZED FRAGILITY ANALYSIS
-================================================================================
-Aggregating results from /tmp/pytest-of-root/pytest-5/test_it03_s7_verso_s9_mini_cat0...
-Found 1 files: ['results_mini_cat_20261221_152218.csv']
-Aggregated results saved to: /tmp/pytest-of-root/pytest-5/test_it03_s7_verso_s9_mini_cat0/results.csv
-
->>> ANALYSIS COMPLETE
->>> Identified 1 High-Risk Fragile Mutation Events.
-
-[RQ Answer Data] Top 10 Most Fairness-Fragile Features Identified by FADE:
-     Dataset Feature         Mutation  CFS_Score
-mini_cat.csv   color replace_synonyms 454.440813
-
->>> Saved '/tmp/pytest-of-root/pytest-5/test_it03_s7_verso_s9_mini_cat0/fade_analysis.csv'
-
-[Analysis] Running Symptom Sensitivity Analysis (Wilcoxon + Effect Size)...
->>> Saved '/tmp/pytest-of-root/pytest-5/test_it03_s7_verso_s9_mini_cat0/symptom_sensitivity_results.csv'
-
-Top 10 Symptom Sensitivity Results:
-                             Symptom     p_adj  Effect_Size_r     Trend
-0                         Gini Index  0.156250       1.000000  Increase
-3                    Imbalance Ratio  0.156250      -1.000000  Decrease
-1                    Shannon Entropy  0.173611       0.714286  Increase
-2                  Simpson Diversity  0.173611      -0.714286  Decrease
-5            Data Statistical Parity  0.173611       0.809524  Increase
-6  Unprivileged Positive Probability  0.173611      -0.714286  Decrease
-7    Privileged Positive Probability  0.173611       0.809524  Increase
-8       Unprivileged Group Unbalance  0.173611      -0.714286  Decrease
-9         Privileged Group Unbalance  0.173611       0.809524  Increase
-4                 Mutual Information  0.437500       0.428571  Increase
---------------------------------------------------------------------------------
 ______________________ test_ut03_load_dataset_csv_valido _______________________
 ----------------------------- Captured stdout call -----------------------------
-Dataset successfully loaded from /tmp/pytest-of-root/pytest-5/test_ut03_load_dataset_csv_val0/valido.csv
+Dataset successfully loaded from /tmp/pytest-of-root/pytest-9/test_ut03_load_dataset_csv_val0/valido.csv
 ________________ test_ut37_increment_decrement_float_20_percent ________________
 ----------------------------- Captured stdout call -----------------------------
 
@@ -1282,61 +1027,271 @@ Dropping ignored features for adult.csv: ['fnlwgt']
 ___________ test_ut48_export_schema_delta_e_percentuale_con_pre_zero ___________
 ----------------------------- Captured stdout call -----------------------------
 
-✓ Streamlined results exported: /tmp/pytest-of-root/pytest-5/test_ut48_export_schema_delta_0/src/utils/../../results/results_zz_20261221_153023.csv
+✓ Streamlined results exported: /tmp/pytest-of-root/pytest-9/test_ut48_export_schema_delta_0/src/utils/../../results/results_zz_20261221_172616.csv
 _________________________ test_ut50_aggregate_results __________________________
 ----------------------------- Captured stdout call -----------------------------
-Aggregating results from /tmp/pytest-of-root/pytest-5/test_ut50_aggregate_results0...
+Aggregating results from /tmp/pytest-of-root/pytest-9/test_ut50_aggregate_results0...
 No 'results_*.csv' files found in results folder.
-Aggregating results from /tmp/pytest-of-root/pytest-5/test_ut50_aggregate_results0...
+Aggregating results from /tmp/pytest-of-root/pytest-9/test_ut50_aggregate_results0...
 Found 2 files: ['results_y_1.csv', 'results_x_1.csv']
-Aggregated results saved to: /tmp/pytest-of-root/pytest-5/test_ut50_aggregate_results0/results.csv
------------ generated xml file: /home/claude/run/out2/run2_junit.xml -----------
+Aggregated results saved to: /tmp/pytest-of-root/pytest-9/test_ut50_aggregate_results0/results.csv
+_______________________ test_it01_acquisizione_mini_csv ________________________
+----------------------------- Captured stdout call -----------------------------
+Dataset successfully loaded from /tmp/pytest-of-root/pytest-9/copia0/fade/data/mini.csv
+Dropping ignored features for mini.csv: ['id']
+________________________ test_it02_s3_verso_s7_mini_num ________________________
+----------------------------- Captured stdout call -----------------------------
+Dataset successfully loaded from /tmp/pytest-of-root/pytest-9/copia0/fade/data/mini_num.csv
+
+============================================================
+COMPARISON: Increment/Decrement Feature on feature 'age'
+============================================================
+Modified 12 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    0: 27 → 28
+Row    2: 41 → 39
+Row    9: 49 → 48
+Row   10: 56 → 55
+Row   18: 30 → 28
+Row   20: 44 → 44
+Row   21: 51 → 51
+Row   37: 40 → 41
+Row   38: 47 → 48
+Row   42: 34 → 32
+Row   45: 55 → 56
+Row   46: 21 → 21
+
+============================================================
+
+
+============================================================
+COMPARISON: Scale Values on feature 'age'
+============================================================
+Modified 12 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    6: 28 → 23
+Row   10: 56 → 54
+Row   13: 36 → 31
+Row   18: 30 → 35
+Row   31: 39 → 46
+Row   35: 26 → 29
+Row   46: 21 → 22
+Row   49: 42 → 34
+Row   50: 49 → 41
+Row   51: 56 → 49
+Row   54: 36 → 43
+Row   55: 43 → 42
+
+============================================================
+
+
+============================================================
+COMPARISON: Increment/Decrement Feature on feature 'grade'
+============================================================
+Modified 12 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    5: 2 → 1
+Row    8: 5 → 4
+Row   16: 3 → 2
+Row   18: 5 → 4
+Row   21: 3 → 3
+Row   25: 2 → 2
+Row   27: 4 → 3
+Row   32: 4 → 4
+Row   34: 1 → 1
+Row   44: 1 → 0
+Row   46: 3 → 3
+Row   53: 5 → 5
+
+============================================================
+
+
+============================================================
+COMPARISON: Scale Values on feature 'grade'
+============================================================
+Modified 12 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    6: 3 → 3
+Row    8: 5 → 5
+Row   19: 1 → 1
+Row   22: 4 → 4
+Row   26: 3 → 3
+Row   28: 5 → 5
+Row   29: 1 → 1
+Row   40: 2 → 2
+Row   42: 4 → 3
+Row   43: 5 → 4
+Row   46: 3 → 3
+Row   58: 5 → 4
+
+============================================================
+
+
+✓ Streamlined results exported: /tmp/pytest-of-root/pytest-9/copia0/fade/src/utils/../../results/results_mini_num_20261221_172616.csv
+________________________ test_it03_s7_verso_s9_mini_cat ________________________
+----------------------------- Captured stdout call -----------------------------
+Dataset successfully loaded from /tmp/pytest-of-root/pytest-9/copia0/fade/data/mini_cat.csv
+
+============================================================
+COMPARISON: Category Flip on feature 'color'
+============================================================
+Modified 9 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    6: green → red
+Row    9: green → red
+Row   11: red → green
+Row   23: red → blue
+Row   39: green → red
+Row   40: blue → green
+Row   46: blue → green
+Row   56: red → green
+Row   58: blue → red
+
+============================================================
+
+
+============================================================
+COMPARISON: Replace Synonyms on feature 'color'
+============================================================
+Modified 6 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    6: green → common
+Row    8: red → flushed
+Row   16: blue → aristocratic
+Row   29: red → carmine
+Row   32: red → Bolshevik
+Row   48: green → Green River
+
+============================================================
+
+
+============================================================
+COMPARISON: Add Noise on feature 'color'
+============================================================
+Modified 6 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    2: red → reed
+Row    9: green → grenev
+Row   35: red → reed
+Row   43: blue → lluer
+Row   47: red → reed
+Row   49: blue → lluer
+
+============================================================
+
+
+============================================================
+COMPARISON: Category Flip on feature 'job'
+============================================================
+Modified 8 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    5: farmer → nurse
+Row   12: nurse → teacher
+Row   15: teacher → doctor
+Row   23: teacher → doctor
+Row   29: farmer → doctor
+Row   30: doctor → teacher
+Row   36: nurse → teacher
+Row   50: doctor → farmer
+
+============================================================
+
+
+============================================================
+COMPARISON: Replace Synonyms on feature 'job'
+============================================================
+Modified 6 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    4: nurse → give suck
+Row   10: doctor → MD
+Row   22: doctor → sophisticate
+Row   24: nurse → hold
+Row   29: farmer → Fannie Farmer
+Row   56: nurse → suckle
+
+============================================================
+
+
+============================================================
+COMPARISON: Add Noise on feature 'job'
+============================================================
+Modified 6 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row   24: nurse → nursoe
+Row   25: farmer → fadrmej
+Row   49: farmer → fadrmej
+Row   52: nurse → nursoe
+Row   55: teacher → tecaehrd
+Row   59: teacher → tecaehrd
+
+============================================================
+
+
+✓ Streamlined results exported: /tmp/pytest-of-root/pytest-9/copia0/fade/src/utils/../../results/results_mini_cat_20261221_172620.csv
+================================================================================
+   FADE - NORMALIZED FRAGILITY ANALYSIS
+================================================================================
+Aggregating results from /tmp/pytest-of-root/pytest-9/test_it03_s7_verso_s9_mini_cat0...
+Found 1 files: ['results_mini_cat_20261221_172620.csv']
+Aggregated results saved to: /tmp/pytest-of-root/pytest-9/test_it03_s7_verso_s9_mini_cat0/results.csv
+
+>>> ANALYSIS COMPLETE
+>>> Identified 1 High-Risk Fragile Mutation Events.
+
+[RQ Answer Data] Top 10 Most Fairness-Fragile Features Identified by FADE:
+     Dataset Feature         Mutation  CFS_Score
+mini_cat.csv   color replace_synonyms 454.440813
+
+>>> Saved '/tmp/pytest-of-root/pytest-9/test_it03_s7_verso_s9_mini_cat0/fade_analysis.csv'
+
+[Analysis] Running Symptom Sensitivity Analysis (Wilcoxon + Effect Size)...
+>>> Saved '/tmp/pytest-of-root/pytest-9/test_it03_s7_verso_s9_mini_cat0/symptom_sensitivity_results.csv'
+
+Top 10 Symptom Sensitivity Results:
+                             Symptom     p_adj  Effect_Size_r     Trend
+0                         Gini Index  0.156250       1.000000  Increase
+3                    Imbalance Ratio  0.156250      -1.000000  Decrease
+1                    Shannon Entropy  0.173611       0.714286  Increase
+2                  Simpson Diversity  0.173611      -0.714286  Decrease
+5            Data Statistical Parity  0.173611       0.809524  Increase
+6  Unprivileged Positive Probability  0.173611      -0.714286  Decrease
+7    Privileged Positive Probability  0.173611       0.809524  Increase
+8       Unprivileged Group Unbalance  0.173611      -0.714286  Decrease
+9         Privileged Group Unbalance  0.173611       0.809524  Increase
+4                 Mutual Information  0.437500       0.428571  Increase
+--------------------------------------------------------------------------------
+----------- generated xml file: /home/claude/run/out3/run2_junit.xml -----------
 =========================== short test summary info ============================
-PASSED tests/integration/test_acquisizione.py::test_it01_acquisizione_mini_csv
-PASSED tests/integration/test_mutazione_export_analisi.py::test_it02_s3_verso_s7_mini_num
-PASSED tests/integration/test_mutazione_export_analisi.py::test_it03_s7_verso_s9_mini_cat
-PASSED tests/system/test_regressione.py::test_rg01_riproducibilita_seme_fissato
-PASSED tests/system/test_regressione.py::test_rg02_generazione
-PASSED tests/system/test_regressione.py::test_rg03_confronto_l1
-PASSED tests/system/test_regressione.py::test_rg04_confronto_l2
-PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s01_s02_errore_di_caricamento[TC-S01-NF2-file-assente]
-PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s01_s02_errore_di_caricamento[TC-S02-NF3-file-vuoto]
-PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s03_s04_s05_eccezione_non_gestita[TC-S03-RW3-solo-intestazione]
-PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s03_s04_s05_eccezione_non_gestita[TC-S04-RW4-nessuna-riga-completa]
-PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s03_s04_s05_eccezione_non_gestita[TC-S05-TG2-target-escluso]
-PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s08_nessuna_voce_solo_numeriche
-PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s09_configurazione_non_valida_solo_non_numeriche
-PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s12_etichetta_non_intera
-PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S15-CF1-RW1-FT2]
-PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S16-CF1-RW1-FT3]
-PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S17-CF1-RW2-FT1]
-PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S18-CF1-RW2-FT2]
-PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S19-CF1-RW2-FT3]
-PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S20-CF2-RW1-FT1]
-PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S21-CF2-RW1-FT2]
-PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S22-CF2-RW1-FT3]
-PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S23-CF2-RW2-FT1]
-PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S24-CF2-RW2-FT3]
-PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S25-CF3-RW1-FT1]
-PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S26-CF3-RW1-FT2]
-PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S27-CF3-RW1-FT3]
-PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S28-CF3-RW2-FT1]
-PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S29-CF3-RW2-FT2]
-PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s06_nessuna_feature_da_mutare
-PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s07_flusso_completo_mini
-PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s10_errore_su_un_operatore_non_interrompe_flusso
-PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s11_wordnet_non_disponibile
-PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s13_etichetta_assente_caratterizza_pr01
-PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s14_target_1_2_upp_ppp_sono_medie
-PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a02_nessuna_riga_valida
-PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a03_un_dataset_cinque_esperimenti
-PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a04_righe_con_variazione_infinita_o_mancante
-PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a06_due_file_dello_stesso_dataset
-PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a07_un_solo_esperimento
-PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a08_due_dataset
-PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a09_sintomi_in_diminuzione_e_misti
-PASSED tests/system/test_uc02_file_presenti.py::test_tc_a01_nessun_file
-PASSED tests/system/test_uc02_file_presenti.py::test_tc_a05_solo_results_csv
 PASSED tests/unit/test_analysis_helpers.py::test_ut16_get_applicable_operators[CE01-numerica-non-intera]
 PASSED tests/unit/test_analysis_helpers.py::test_ut16_get_applicable_operators[CE02-non-numerica]
 PASSED tests/unit/test_analysis_helpers.py::test_ut16_get_applicable_operators[CE03-categoriale-intera]
@@ -1395,5 +1350,50 @@ PASSED tests/unit/test_symptom_calculator.py::test_ut33_mutual_information_targe
 PASSED tests/unit/test_symptom_calculator.py::test_ut33_mutual_information_target_numerico[VL11-20-valori]
 PASSED tests/unit/test_symptom_calculator.py::test_ut34_sintomi_attributo_numerico_con_un_nan
 PASSED tests/unit/test_symptom_calculator.py::test_ut35_sintomi_indipendenti_da_positive_label
-================= 103 passed, 23 warnings in 491.97s (0:08:11) =================
+PASSED tests/integration/test_acquisizione.py::test_it01_acquisizione_mini_csv
+PASSED tests/integration/test_mutazione_export_analisi.py::test_it02_s3_verso_s7_mini_num
+PASSED tests/integration/test_mutazione_export_analisi.py::test_it03_s7_verso_s9_mini_cat
+PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s01_s02_errore_di_caricamento[TC-S01-NF2-file-assente]
+PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s01_s02_errore_di_caricamento[TC-S02-NF3-file-vuoto]
+PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s03_s04_s05_eccezione_non_gestita[TC-S03-RW3-solo-intestazione]
+PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s03_s04_s05_eccezione_non_gestita[TC-S04-RW4-nessuna-riga-completa]
+PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s03_s04_s05_eccezione_non_gestita[TC-S05-TG2-target-escluso]
+PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s08_nessuna_voce_solo_numeriche
+PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s09_configurazione_non_valida_solo_non_numeriche
+PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s12_etichetta_non_intera
+PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S15-CF1-RW1-FT2]
+PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S16-CF1-RW1-FT3]
+PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S17-CF1-RW2-FT1]
+PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S18-CF1-RW2-FT2]
+PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S19-CF1-RW2-FT3]
+PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S20-CF2-RW1-FT1]
+PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S21-CF2-RW1-FT2]
+PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S22-CF2-RW1-FT3]
+PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S23-CF2-RW2-FT1]
+PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S24-CF2-RW2-FT3]
+PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S25-CF3-RW1-FT1]
+PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S26-CF3-RW1-FT2]
+PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S27-CF3-RW1-FT3]
+PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S28-CF3-RW2-FT1]
+PASSED tests/system/test_uc01_frame_normali.py::test_tc_s15_s29_frame_normali[TC-S29-CF3-RW2-FT2]
+PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s06_nessuna_feature_da_mutare
+PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s07_flusso_completo_mini
+PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s10_errore_su_un_operatore_non_interrompe_flusso
+PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s11_wordnet_non_disponibile
+PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s13_etichetta_assente_caratterizza_pr01
+PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s14_target_1_2_upp_ppp_sono_medie
+PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a02_nessuna_riga_valida
+PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a03_un_dataset_cinque_esperimenti
+PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a04_righe_con_variazione_infinita_o_mancante
+PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a06_due_file_dello_stesso_dataset
+PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a07_un_solo_esperimento
+PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a08_due_dataset
+PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a09_sintomi_in_diminuzione_e_misti
+PASSED tests/system/test_uc02_file_presenti.py::test_tc_a01_nessun_file
+PASSED tests/system/test_uc02_file_presenti.py::test_tc_a05_solo_results_csv
+PASSED tests/system/test_regressione.py::test_rg01_riproducibilita_seme_fissato
+PASSED tests/system/test_regressione.py::test_rg02_generazione
+PASSED tests/system/test_regressione.py::test_rg03_confronto_l1
+PASSED tests/system/test_regressione.py::test_rg04_confronto_l2
+================= 103 passed, 23 warnings in 502.01s (0:08:22) =================
 exit=0

@@ -20,7 +20,7 @@ DATI_TEST = RADICE_REPO / "tests" / "data"
 # Package e moduli di primo livello di src/: si importano come in main.py
 # (from data.loader import load_dataset).
 PACKAGE_FADE = ("data", "analysis", "mutation", "utils", "statistical_analysis",
-                "registry", "main")
+                "registry", "pipeline", "main")
 
 # Ordine di esecuzione di TP §3.4: unità, integrazione, sistema e, per ultimo,
 # il confronto con gli output di riferimento (marker regressione).

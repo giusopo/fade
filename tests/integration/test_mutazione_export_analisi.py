@@ -9,7 +9,7 @@ import pandas as pd
 
 
 def _esporta_flusso(importa, copia_isolata, nome_dataset, cartella, seme=67):
-    """Costruisce i result_entry come main.py, li esporta e sposta il file in cartella.
+    """Esegue gli esperimenti con FadePipeline, li esporta e sposta il file in cartella.
 
     L'export scrive nella results/ della copia condivisa dalla sessione, che
     contiene anche i risultati della baseline: il file prodotto si sposta in una
@@ -19,37 +19,13 @@ def _esporta_flusso(importa, copia_isolata, nome_dataset, cartella, seme=67):
     """
     load = importa("data.loader").load_dataset
     preproc = importa("data.preprocessor").DataPreprocessor()
-    Calculator = importa("analysis.symptom_calculator").SymptomCalculator
-    operatori = importa("mutation.mutation_operator").operator_registry.create()
+    pipeline = importa("pipeline").FadePipeline()
     export = importa("utils.result_handlers").export_streamlined_results
     df, _ = preproc.clean_data_only(load(str(copia_isolata / "data" / nome_dataset)), nome_dataset)
-    target = "y"
-    features = [c for c in df.columns if c != target]
     random.seed(seme); np.random.seed(seme)
-    base_calc = Calculator(df, target, 1)
-    baseline = {f: base_calc.calculate_symptoms_for_feature(f) for f in features}
-    entries = []
-    numero_esperimenti = 0
-    for feature in features:
-        tipo = "numeric" if pd.api.types.is_numeric_dtype(df[feature]) else "categorical"
-        for operatore in (o for o in operatori if o.supports(df[feature])):
-            numero_esperimenti += 1
-            mutato = operatore.apply(df, feature)
-            calc = Calculator(mutato, target, 1)
-            for sensibile in features:
-                post = calc.calculate_symptoms_for_feature(sensibile)
-                # Stesse chiavi del result_entry di main.py (L151-L160).
-                entries.append({
-                    "mutation_source_feature": feature, "dataset": nome_dataset,
-                    "mutation_source_feature_type": tipo, "mutation_type": operatore.name,
-                    "sensitive_attr_analyzed": sensibile,
-                    "sensitive_attr_type": ("numeric" if pd.api.types.is_numeric_dtype(df[sensibile])
-                                            else "categorical"),
-                    **{f"pre_{k}": v for k, v in baseline[sensibile].items()},
-                    **{f"post_{k}": v for k, v in post.items()},
-                })
-    prodotto = Path(export(entries, nome_dataset))
-    return Path(shutil.move(prodotto, Path(cartella) / prodotto.name)), numero_esperimenti
+    esito = pipeline.run_experiments(df, nome_dataset, "y", 1)
+    prodotto = Path(export(esito.results, nome_dataset))
+    return Path(shutil.move(prodotto, Path(cartella) / prodotto.name)), len(esito.transformed_datasets)
 
 
 def test_it02_s3_verso_s7_mini_num(importa, copia_isolata, tmp_path):

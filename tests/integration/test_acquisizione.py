@@ -1,6 +1,6 @@
 """Caso di integrazione dell'acquisizione: IT-01 (S5 → S6, con S10).
 
-Ripete la sequenza di chiamate di main.py (L28-L36) su mini.csv della copia
+Ripete la sequenza di chiamate di main.py su mini.csv della copia
 isolata, dove dataset_config.json ha la voce «mini.csv» che esclude id.
 """
 

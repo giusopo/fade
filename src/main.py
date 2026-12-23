@@ -6,10 +6,9 @@ from datetime import datetime
 from data.loader import load_dataset
 from data.preprocessor import DataPreprocessor
 from analysis.symptom_calculator import SymptomCalculator
-from mutation.mutation_operator import MutationOperator
+from mutation.mutation_operator import operator_registry
 from utils.result_handlers import export_streamlined_results
 from utils.file_utils import create_feature_directory_structure
-from utils.analysis_helpers import get_applicable_operators
 
 
 if __name__ == '__main__':
@@ -71,8 +70,8 @@ if __name__ == '__main__':
     results = [] # Stores all analysis results
     transformed_datasets = [] # Stores metadata and actual transformed datasets
 
-    # Initialize mutation operator with the clean base dataset
-    mutation_operator = MutationOperator(df_raw_cleaned)
+    # Create the registered mutation operators
+    mutation_operators = operator_registry.create()
     
     # --- 4. Calculate Baseline Symptoms for All Potential Sensitive Features ---
     baseline_symptoms_by_feature = {}
@@ -99,37 +98,22 @@ if __name__ == '__main__':
         column_type = 'numeric' if pd.api.types.is_numeric_dtype(df_raw_cleaned[feature_to_mutate]) else 'categorical'
         
         # Get applicable operators for the feature currently being mutated
-        operators = get_applicable_operators(feature_to_mutate, df_raw_cleaned)
-        print(f"Applicable operators for '{feature_to_mutate}': {operators}")
+        operators = [op for op in mutation_operators if op.supports(df_raw_cleaned[feature_to_mutate])]
+        print(f"Applicable operators for '{feature_to_mutate}': {[op.name for op in operators]}")
         
         for operator in operators:
-            print(f"\n  Applying {operator} to '{feature_to_mutate}'...")
+            print(f"\n  Applying {operator.name} to '{feature_to_mutate}'...")
             
             try:
-                # Apply mutation based on operator type
-                df_mutated = df_raw_cleaned.copy() # Start with a fresh copy of the clean data for each mutation
-                if operator == 'increment_decrement_feature':
-                    df_mutated = mutation_operator.increment_decrement_feature(feature_to_mutate, percentage=20)
-                elif operator == 'scale_values':
-                    df_mutated = mutation_operator.scale_values(feature_to_mutate, percentage=20)
-                elif operator == 'category_flip':
-                    df_mutated = mutation_operator.category_flip(feature_to_mutate)
-                elif operator == 'replace_synonyms':
-                    # Assuming replace_synonyms works on a feature directly or infers text columns
-                    df_mutated = mutation_operator.replace_synonyms(feature_to_mutate, row_percentage=10, word_percentage=15)
-                elif operator == 'add_noise':
-                    df_mutated = mutation_operator.add_noise(feature_to_mutate, percentage=10)
-                else:
-                    print(f"    Skipping unknown operator: {operator}")
-                    continue
+                df_mutated = operator.apply(df_raw_cleaned, feature_to_mutate)
                 
-                print(f"    Mutation '{operator}' applied successfully to '{feature_to_mutate}'.")
+                print(f"    Mutation '{operator.name}' applied successfully to '{feature_to_mutate}'.")
                 
                 # Store the transformed dataset metadata and data itself
                 transformed_datasets.append({
                     'original_file': file_path_input.replace('.csv', ''),
                     'column': feature_to_mutate,
-                    'mutation': operator,
+                    'mutation': operator.name,
                     'column_type': column_type,
                     'is_sensitive': False,
                     'data': df_mutated.copy()
@@ -151,7 +135,7 @@ if __name__ == '__main__':
                         'mutation_source_feature': feature_to_mutate, # The feature that was mutated
                         'dataset': file_path_input,
                         'mutation_source_feature_type': column_type,
-                        'mutation_type': operator,
+                        'mutation_type': operator.name,
                         'sensitive_attr_analyzed': sensitive_feature_for_symptoms, # The feature whose symptoms are being analyzed
                         'sensitive_attr_type': 'numeric' if pd.api.types.is_numeric_dtype(df_raw_cleaned[sensitive_feature_for_symptoms]) else 'categorical',
                         **{f'pre_{key}': value for key, value in baseline_symptoms.items()}, # Baseline symptoms
@@ -178,7 +162,7 @@ if __name__ == '__main__':
                             print(f"      - {symptom_name}: {pre_value:.3f} -> (N/A)")
 
             except Exception as e:
-                print(f"    Error applying {operator} to '{feature_to_mutate}': {e}")
+                print(f"    Error applying {operator.name} to '{feature_to_mutate}': {e}")
                 continue
     
     # --- 6. Summary Report and Export Results ---

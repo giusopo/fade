@@ -19,9 +19,8 @@ def _esporta_flusso(importa, copia_isolata, nome_dataset, cartella, seme=67):
     """
     load = importa("data.loader").load_dataset
     preproc = importa("data.preprocessor").DataPreprocessor()
-    ops = importa("utils.analysis_helpers").get_applicable_operators
     Calculator = importa("analysis.symptom_calculator").SymptomCalculator
-    MutationOperator = importa("mutation.mutation_operator").MutationOperator
+    operatori = importa("mutation.mutation_operator").operator_registry.create()
     export = importa("utils.result_handlers").export_streamlined_results
     df, _ = preproc.clean_data_only(load(str(copia_isolata / "data" / nome_dataset)), nome_dataset)
     target = "y"
@@ -29,21 +28,20 @@ def _esporta_flusso(importa, copia_isolata, nome_dataset, cartella, seme=67):
     random.seed(seme); np.random.seed(seme)
     base_calc = Calculator(df, target, 1)
     baseline = {f: base_calc.calculate_symptoms_for_feature(f) for f in features}
-    mutatore = MutationOperator(df)
     entries = []
     numero_esperimenti = 0
     for feature in features:
         tipo = "numeric" if pd.api.types.is_numeric_dtype(df[feature]) else "categorical"
-        for nome_op in ops(feature, df):
+        for operatore in (o for o in operatori if o.supports(df[feature])):
             numero_esperimenti += 1
-            mutato = getattr(mutatore, nome_op)(feature)
+            mutato = operatore.apply(df, feature)
             calc = Calculator(mutato, target, 1)
             for sensibile in features:
                 post = calc.calculate_symptoms_for_feature(sensibile)
                 # Stesse chiavi del result_entry di main.py (L151-L160).
                 entries.append({
                     "mutation_source_feature": feature, "dataset": nome_dataset,
-                    "mutation_source_feature_type": tipo, "mutation_type": nome_op,
+                    "mutation_source_feature_type": tipo, "mutation_type": operatore.name,
                     "sensitive_attr_analyzed": sensibile,
                     "sensitive_attr_type": ("numeric" if pd.api.types.is_numeric_dtype(df[sensibile])
                                             else "categorical"),

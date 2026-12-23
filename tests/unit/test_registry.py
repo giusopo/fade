@@ -1,4 +1,4 @@
-"""Casi del registry dei componenti (src/registry.py, CR-01): UT-51…UT-54."""
+"""Casi del registry dei componenti (src/registry.py, CR-01): UT-51…UT-55."""
 
 from abc import abstractmethod
 
@@ -89,3 +89,16 @@ def test_ut54_creazione_di_un_sottoinsieme_con_parametri(registro, componente):
         registro.create(params={"d": {}})
     with pytest.raises(ValueError, match="at least one"):
         registro.create([])
+
+
+@pytest.mark.blackbox
+def test_ut55_componenti_di_fade(importa):
+    """UT-55: i due registry contengono i 5 operatori e i 13 sintomi della
+    baseline, con gli stessi nomi (S11) e nello stesso ordine, da cui dipende la
+    sequenza delle estrazioni casuali."""
+    assert importa("mutation.mutation_operator").operator_registry.names() == [
+        "increment_decrement_feature", "scale_values", "category_flip", "replace_synonyms", "add_noise"]
+    assert importa("analysis.symptom").symptom_registry.names() == [
+        "Gini Index", "Shannon Entropy", "Simpson Diversity", "Imbalance Ratio", "Kurtosis", "Skewness",
+        "Mutual Information", "Kendall Tau", "Data Statistical Parity", "Unprivileged Positive Probability",
+        "Privileged Positive Probability", "Unprivileged Group Unbalance", "Privileged Group Unbalance"]

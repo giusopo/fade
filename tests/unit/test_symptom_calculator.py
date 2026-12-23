@@ -1,5 +1,7 @@
-"""Casi di unità di S3 SymptomCalculator e funzioni di diversità
-(src/analysis/symptom_calculator.py): UT-17…UT-35.
+"""Casi di unità dei sintomi e di S3 SymptomCalculator (src/analysis/): UT-17…UT-35 e UT-65.
+
+Da CR-01 ogni sintomo è una classe, che SymptomCalculator ottiene dal registry;
+gli oracoli sono quelli della baseline.
 
 White-box: UT-21, UT-22, UT-25, rami da R20 a R24.
 Black-box: UT-17…UT-20, UT-23, UT-24, UT-26…UT-35,
@@ -42,6 +44,19 @@ def symptom_calculator(importa):
     return importa("analysis.symptom_calculator")
 
 
+@pytest.fixture
+def calcola(importa):
+    """Calcola su una serie un sintomo che non dipende dal target."""
+    symptom = importa("analysis.symptom")
+
+    def _calcola(nome, serie):
+        sintomo, = symptom.symptom_registry.create([nome])
+        contesto = symptom.SymptomContext(serie, target=None)
+        assert sintomo.is_applicable(contesto)
+        return sintomo.compute(contesto)
+    return _calcola
+
+
 def semina():
     """Seme fissato: random e numpy.random inizializzati prima della chiamata."""
     random.seed(SEME)
@@ -60,16 +75,14 @@ def dati_ut23(invertiti=False):
     return pd.DataFrame({"x": x, "y": y})
 
 
-# --- funzioni di diversità (RE §6.2, sintomi 1-4) -----------------------------
+# --- sintomi di diversità (RE §6.2, sintomi 1-4) -----------------------------
 
 @pytest.mark.blackbox
-def test_ut17_gini_serie_vuota_frequenze_uguali_e_diverse(symptom_calculator):
+def test_ut17_gini_serie_vuota_frequenze_uguali_e_diverse(calcola):
     """UT-17, CE35, CE04, CE05: serie vuota, frequenze [2, 2] e [1, 3]."""
-    gini = symptom_calculator.calculate_gini_inequality
-
-    vuota = gini(pd.Series([], dtype=object))
-    uguali = gini(pd.Series(["a", "a", "b", "b"]))
-    diverse = gini(pd.Series(["a", "b", "b", "b"]))
+    vuota = calcola("Gini Index", pd.Series([], dtype=object))
+    uguali = calcola("Gini Index", pd.Series(["a", "a", "b", "b"]))
+    diverse = calcola("Gini Index", pd.Series(["a", "b", "b", "b"]))
 
     assert vuota == 0.0
     assert uguali == pytest.approx(0.0)
@@ -77,36 +90,30 @@ def test_ut17_gini_serie_vuota_frequenze_uguali_e_diverse(symptom_calculator):
 
 
 @pytest.mark.blackbox
-def test_ut18_shannon_un_valore_e_due_equiprobabili(symptom_calculator):
+def test_ut18_shannon_un_valore_e_due_equiprobabili(calcola):
     """UT-18, VL02, VL03: un solo valore e due valori equiprobabili."""
-    entropia = symptom_calculator.calculate_shannon_entropy
-
-    un_valore = entropia(pd.Series(["a", "a", "a"]))
-    due_valori = entropia(pd.Series(["a", "b"]))
+    un_valore = calcola("Shannon Entropy", pd.Series(["a", "a", "a"]))
+    due_valori = calcola("Shannon Entropy", pd.Series(["a", "b"]))
 
     assert un_valore == 0.0
     assert due_valori == pytest.approx(math.log(2))
 
 
 @pytest.mark.blackbox
-def test_ut19_simpson_frequenze_uguali_e_un_valore(symptom_calculator):
+def test_ut19_simpson_frequenze_uguali_e_un_valore(calcola):
     """UT-19, CE06, VL04: [a, a, b, b] e [a]."""
-    simpson = symptom_calculator.calculate_simpson_index
-
-    frequenze_uguali = simpson(pd.Series(["a", "a", "b", "b"]))
-    un_valore = simpson(pd.Series(["a"]))
+    frequenze_uguali = calcola("Simpson Diversity", pd.Series(["a", "a", "b", "b"]))
+    un_valore = calcola("Simpson Diversity", pd.Series(["a"]))
 
     assert frequenze_uguali == pytest.approx(0.5)
     assert un_valore == pytest.approx(1.0)
 
 
 @pytest.mark.blackbox
-def test_ut20_imbalance_ratio_serie_vuota_e_frequenze_diverse(symptom_calculator):
+def test_ut20_imbalance_ratio_serie_vuota_e_frequenze_diverse(calcola):
     """UT-20, CE36, CE07: serie vuota e frequenze [1, 3]."""
-    imbalance_ratio = symptom_calculator.calculate_imbalance_ratio
-
-    vuota = imbalance_ratio(pd.Series([], dtype=object))
-    diverse = imbalance_ratio(pd.Series(["a", "b", "b", "b"]))
+    vuota = calcola("Imbalance Ratio", pd.Series([], dtype=object))
+    diverse = calcola("Imbalance Ratio", pd.Series(["a", "b", "b", "b"]))
 
     assert vuota == 0.0
     assert diverse == pytest.approx(1 / 3)
@@ -333,3 +340,16 @@ def test_ut35_sintomi_indipendenti_da_positive_label(symptom_calculator):
     con_etichetta_7 = SymptomCalculator(df, "y", positive_label=7).calculate_symptoms_for_feature("x")
 
     assert con_etichetta_7 == con_etichetta_1
+
+
+@pytest.mark.whitebox
+def test_ut65_kendall_tau_non_calcolabile(importa):
+    """UT-65: con un target i cui valori non sono confrontabili la correlazione
+    solleva un'eccezione e il sintomo vale None (RE §6.2)."""
+    symptom = importa("analysis.symptom")
+    sintomo, = symptom.symptom_registry.create(["Kendall Tau"])
+    contesto = symptom.SymptomContext(pd.Series([1, 2, 3, 4]), pd.Series([0, "a", 1, "b"], dtype=object))
+
+    with pytest.raises(TypeError):
+        kendalltau(contesto.feature, contesto.target)
+    assert sintomo.compute(contesto) is None

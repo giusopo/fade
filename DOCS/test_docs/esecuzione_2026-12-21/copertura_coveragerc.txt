@@ -1,0 +1,14 @@
+# Copertura di statement e rami (TP §3.4, §4): python -m pytest --cov
+[run]
+branch = True
+# I test di sistema eseguono FADE in processi figli, su copie di src/ in
+# cartelle temporanee: si misurano anche quelli.
+parallel = True
+patch = subprocess
+include = */src/*
+
+[paths]
+# Le copie isolate si riconducono a src/ del repository.
+source =
+    src/
+    */src/

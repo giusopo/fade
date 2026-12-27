@@ -82,3 +82,9 @@ Thumbs.db
 
 # Output generati dagli script di reverse engineering
 tools/re/out/
+
+# Documenti Word
+*.docx
+
+# Ambiente dei test (Python 3.12, requirements-lock.txt)
+.venv-test/

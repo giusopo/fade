@@ -1,0 +1,1449 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/claude/run/fade
+configfile: pytest.ini
+testpaths: tests
+collected 88 items
+
+tests/integration/test_acquisizione.py .                                 [  1%]
+tests/integration/test_mutazione_export_analisi.py ..                    [  3%]
+tests/system/test_regressione.py ....                                    [  7%]
+tests/system/test_uc01_dati_in_ingresso.py ........                      [ 17%]
+tests/system/test_uc01_mutazione_export.py ......                        [ 23%]
+tests/system/test_uc02_contenuto_risultati.py .......                    [ 31%]
+tests/system/test_uc02_file_presenti.py ..                               [ 34%]
+tests/unit/test_analysis_helpers.py ...                                  [ 37%]
+tests/unit/test_file_utils.py .                                          [ 38%]
+tests/unit/test_loader.py ...                                            [ 42%]
+tests/unit/test_mutation_operator.py ..........                          [ 53%]
+tests/unit/test_preprocessor.py ................                         [ 71%]
+tests/unit/test_result_handlers.py ...                                   [ 75%]
+tests/unit/test_run_analysis_rq1.py .                                    [ 76%]
+tests/unit/test_symptom_calculator.py .....................              [100%]
+
+=============================== warnings summary ===============================
+tests/integration/test_acquisizione.py: 2 warnings
+tests/integration/test_mutazione_export_analisi.py: 2 warnings
+tests/unit/test_mutation_operator.py: 3 warnings
+tests/unit/test_preprocessor.py: 16 warnings
+  /tmp/pytest-of-root/pytest-0/copia0/fade/src/data/preprocessor.py:77: DeprecationWarning: is_categorical_dtype is deprecated and will be removed in a future version. Use isinstance(dtype, pd.CategoricalDtype) instead
+    elif pd.api.types.is_categorical_dtype(df[col]) or df[col].dtype == 'object':
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+_______________________ test_it01_acquisizione_mini_csv ________________________
+----------------------------- Captured stdout call -----------------------------
+Dataset successfully loaded from /tmp/pytest-of-root/pytest-0/copia0/fade/data/mini.csv
+Dropping ignored features for mini.csv: ['id']
+________________________ test_it02_s3_verso_s7_mini_num ________________________
+----------------------------- Captured stdout call -----------------------------
+Dataset successfully loaded from /tmp/pytest-of-root/pytest-0/copia0/fade/data/mini_num.csv
+
+============================================================
+COMPARISON: Increment/Decrement Feature on feature 'age'
+============================================================
+Modified 12 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    0: 27 → 28
+Row    2: 41 → 39
+Row    9: 49 → 48
+Row   10: 56 → 55
+Row   18: 30 → 28
+Row   20: 44 → 44
+Row   21: 51 → 51
+Row   37: 40 → 41
+Row   38: 47 → 48
+Row   42: 34 → 32
+Row   45: 55 → 56
+Row   46: 21 → 21
+
+============================================================
+
+
+============================================================
+COMPARISON: Scale Values on feature 'age'
+============================================================
+Modified 12 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    6: 28 → 23
+Row   10: 56 → 54
+Row   13: 36 → 31
+Row   18: 30 → 35
+Row   31: 39 → 46
+Row   35: 26 → 29
+Row   46: 21 → 22
+Row   49: 42 → 34
+Row   50: 49 → 41
+Row   51: 56 → 49
+Row   54: 36 → 43
+Row   55: 43 → 42
+
+============================================================
+
+
+============================================================
+COMPARISON: Increment/Decrement Feature on feature 'grade'
+============================================================
+Modified 12 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    5: 2 → 1
+Row    8: 5 → 4
+Row   16: 3 → 2
+Row   18: 5 → 4
+Row   21: 3 → 3
+Row   25: 2 → 2
+Row   27: 4 → 3
+Row   32: 4 → 4
+Row   34: 1 → 1
+Row   44: 1 → 0
+Row   46: 3 → 3
+Row   53: 5 → 5
+
+============================================================
+
+
+============================================================
+COMPARISON: Scale Values on feature 'grade'
+============================================================
+Modified 12 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    6: 3 → 3
+Row    8: 5 → 5
+Row   19: 1 → 1
+Row   22: 4 → 4
+Row   26: 3 → 3
+Row   28: 5 → 5
+Row   29: 1 → 1
+Row   40: 2 → 2
+Row   42: 4 → 3
+Row   43: 5 → 4
+Row   46: 3 → 3
+Row   58: 5 → 4
+
+============================================================
+
+
+✓ Streamlined results exported: /tmp/pytest-of-root/pytest-0/copia0/fade/src/utils/../../results/results_mini_num_20261220_114301.csv
+________________________ test_it03_s7_verso_s9_mini_cat ________________________
+----------------------------- Captured stdout call -----------------------------
+Dataset successfully loaded from /tmp/pytest-of-root/pytest-0/copia0/fade/data/mini_cat.csv
+
+============================================================
+COMPARISON: Category Flip on feature 'color'
+============================================================
+Modified 9 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    6: green → red
+Row    9: green → red
+Row   11: red → green
+Row   23: red → blue
+Row   39: green → red
+Row   40: blue → green
+Row   46: blue → green
+Row   56: red → green
+Row   58: blue → red
+
+============================================================
+
+
+============================================================
+COMPARISON: Replace Synonyms on feature 'color'
+============================================================
+Modified 6 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    6: green → common
+Row    8: red → flushed
+Row   16: blue → aristocratic
+Row   29: red → carmine
+Row   32: red → Bolshevik
+Row   48: green → Green River
+
+============================================================
+
+
+============================================================
+COMPARISON: Add Noise on feature 'color'
+============================================================
+Modified 6 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    2: red → reed
+Row    9: green → grenev
+Row   35: red → reed
+Row   43: blue → lluer
+Row   47: red → reed
+Row   49: blue → lluer
+
+============================================================
+
+
+============================================================
+COMPARISON: Category Flip on feature 'job'
+============================================================
+Modified 8 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    5: farmer → nurse
+Row   12: nurse → teacher
+Row   15: teacher → doctor
+Row   23: teacher → doctor
+Row   29: farmer → doctor
+Row   30: doctor → teacher
+Row   36: nurse → teacher
+Row   50: doctor → farmer
+
+============================================================
+
+
+============================================================
+COMPARISON: Replace Synonyms on feature 'job'
+============================================================
+Modified 6 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    4: nurse → give suck
+Row   10: doctor → MD
+Row   22: doctor → sophisticate
+Row   24: nurse → hold
+Row   29: farmer → Fannie Farmer
+Row   56: nurse → suckle
+
+============================================================
+
+
+============================================================
+COMPARISON: Add Noise on feature 'job'
+============================================================
+Modified 6 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row   24: nurse → nursoe
+Row   25: farmer → fadrmej
+Row   49: farmer → fadrmej
+Row   52: nurse → nursoe
+Row   55: teacher → tecaehrd
+Row   59: teacher → tecaehrd
+
+============================================================
+
+
+✓ Streamlined results exported: /tmp/pytest-of-root/pytest-0/copia0/fade/src/utils/../../results/results_mini_cat_20261220_114303.csv
+================================================================================
+   FADE - NORMALIZED FRAGILITY ANALYSIS
+================================================================================
+Aggregating results from /tmp/pytest-of-root/pytest-0/test_it03_s7_verso_s9_mini_cat0...
+Found 1 files: ['results_mini_cat_20261220_114303.csv']
+Aggregated results saved to: /tmp/pytest-of-root/pytest-0/test_it03_s7_verso_s9_mini_cat0/results.csv
+
+>>> ANALYSIS COMPLETE
+>>> Identified 1 High-Risk Fragile Mutation Events.
+
+[RQ Answer Data] Top 10 Most Fairness-Fragile Features Identified by FADE:
+     Dataset Feature         Mutation  CFS_Score
+mini_cat.csv   color replace_synonyms 454.440813
+
+>>> Saved '/tmp/pytest-of-root/pytest-0/test_it03_s7_verso_s9_mini_cat0/fade_analysis.csv'
+
+[Analysis] Running Symptom Sensitivity Analysis (Wilcoxon + Effect Size)...
+>>> Saved '/tmp/pytest-of-root/pytest-0/test_it03_s7_verso_s9_mini_cat0/symptom_sensitivity_results.csv'
+
+Top 10 Symptom Sensitivity Results:
+                             Symptom     p_adj  Effect_Size_r     Trend
+0                         Gini Index  0.156250       1.000000  Increase
+3                    Imbalance Ratio  0.156250      -1.000000  Decrease
+1                    Shannon Entropy  0.173611       0.714286  Increase
+2                  Simpson Diversity  0.173611      -0.714286  Decrease
+5            Data Statistical Parity  0.173611       0.809524  Increase
+6  Unprivileged Positive Probability  0.173611      -0.714286  Decrease
+7    Privileged Positive Probability  0.173611       0.809524  Increase
+8       Unprivileged Group Unbalance  0.173611      -0.714286  Decrease
+9         Privileged Group Unbalance  0.173611       0.809524  Increase
+4                 Mutual Information  0.437500       0.428571  Increase
+--------------------------------------------------------------------------------
+______________________ test_ut03_load_dataset_csv_valido _______________________
+----------------------------- Captured stdout call -----------------------------
+Dataset successfully loaded from /tmp/pytest-of-root/pytest-0/test_ut03_load_dataset_csv_val0/valido.csv
+________________ test_ut37_increment_decrement_float_20_percent ________________
+----------------------------- Captured stdout call -----------------------------
+
+============================================================
+COMPARISON: Increment/Decrement Feature on feature 'f'
+============================================================
+Modified 20 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    0: 0.0 → -2.3972685459487875
+Row    3: 3.0 → 5.712586994840094
+Row    4: 4.0 → 8.30936498873601
+Row   11: 11.0 → 12.449259113725649
+Row   14: 14.0 → 10.205757733916505
+Row   17: 17.0 → 18.886203700583845
+Row   24: 24.0 → 28.811577873189258
+Row   29: 29.0 → 29.324013411424264
+Row   40: 40.0 → 36.31859822951434
+Row   43: 43.0 → 39.84268799947516
+Row   48: 48.0 → 45.32851448231263
+Row   59: 59.0 → 57.40664756783891
+Row   64: 64.0 → 67.21180258484857
+Row   66: 66.0 → 61.36404037964232
+Row   70: 70.0 → 71.93135615637999
+Row   79: 79.0 → 76.43537667331385
+Row   82: 82.0 → 80.39756362775475
+Row   83: 83.0 → 81.97163297427944
+Row   93: 93.0 → 91.72106675772369
+Row   97: 97.0 → 94.20355674321695
+
+============================================================
+
+______________ test_ut38_increment_decrement_intero_preserva_tipo ______________
+----------------------------- Captured stdout call -----------------------------
+
+============================================================
+COMPARISON: Increment/Decrement Feature on feature 'i'
+============================================================
+Modified 20 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    0: 0 → -7
+Row    3: 9 → 17
+Row    4: 12 → 24
+Row   11: 33 → 37
+Row   14: 42 → 30
+Row   17: 51 → 56
+Row   24: 72 → 86
+Row   29: 87 → 87
+Row   40: 120 → 108
+Row   43: 129 → 119
+Row   48: 144 → 135
+Row   59: 177 → 172
+Row   64: 192 → 201
+Row   66: 198 → 184
+Row   70: 210 → 215
+Row   79: 237 → 229
+Row   82: 246 → 241
+Row   83: 249 → 245
+Row   93: 279 → 275
+Row   97: 291 → 282
+
+============================================================
+
+________________________ test_ut39_scale_float_e_intero ________________________
+----------------------------- Captured stdout call -----------------------------
+
+============================================================
+COMPARISON: Scale Values on feature 'f'
+============================================================
+Modified 20 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    0: 0.0 → 0.0
+Row    3: 3.0 → 3.1459367419304773
+Row    4: 4.0 → 4.239890224058559
+Row   11: 11.0 → 8.974860102890222
+Row   14: 14.0 → 11.888898389215077
+Row   17: 17.0 → 14.108597546737155
+Row   24: 24.0 → 26.553607063893253
+Row   29: 29.0 → 28.18180998309217
+Row   40: 40.0 → 38.41123899793805
+Row   43: 43.0 → 49.5643768859733
+Row   48: 48.0 → 46.83765666691847
+Row   59: 59.0 → 48.02571386194991
+Row   64: 64.0 → 76.0855978904032
+Row   66: 66.0 → 57.46675170363968
+Row   70: 70.0 → 81.74471638276997
+Row   79: 79.0 → 63.601798940931516
+Row   82: 82.0 → 72.28313405749654
+Row   83: 83.0 → 69.57120540371432
+Row   93: 93.0 → 89.84890662675211
+Row   97: 97.0 → 114.2611933196977
+
+============================================================
+
+
+============================================================
+COMPARISON: Scale Values on feature 'i'
+============================================================
+Modified 20 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    4: 12 → 13
+Row   10: 30 → 24
+Row   15: 45 → 37
+Row   25: 75 → 84
+Row   27: 81 → 79
+Row   29: 87 → 75
+Row   30: 90 → 108
+Row   32: 96 → 112
+Row   34: 102 → 96
+Row   38: 114 → 99
+Row   39: 117 → 134
+Row   42: 126 → 142
+Row   44: 132 → 106
+Row   51: 153 → 145
+Row   58: 174 → 140
+Row   68: 204 → 223
+Row   79: 237 → 251
+Row   85: 255 → 303
+Row   87: 261 → 245
+Row   96: 288 → 275
+
+============================================================
+
+_________________ test_ut40_category_flip_con_valori_mancanti __________________
+----------------------------- Captured stdout call -----------------------------
+
+============================================================
+COMPARISON: Category Flip on feature 'c'
+============================================================
+Modified 14 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    2: a → c
+Row    3: a → c
+Row   24: a → c
+Row   33: b → c
+Row   38: b → c
+Row   44: b → d
+Row   51: c → a
+Row   65: c → b
+Row   73: c → c
+Row   73: c → c
+Row   74: c → a
+Row   76: d → b
+Row   78: d → a
+Row   87: d → b
+
+============================================================
+
+
+============================================================
+COMPARISON: Category Flip on feature 'c'
+============================================================
+Modified 13 rows out of 90 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row   11: a → c
+Row   24: a → c
+Row   33: b → c
+Row   38: b → c
+Row   44: b → d
+Row   52: c → a
+Row   54: c → a
+Row   66: c → b
+Row   74: c → c
+Row   74: c → c
+Row   76: d → b
+Row   78: d → a
+Row   87: d → b
+
+============================================================
+
+_______________ test_ut41_sinonimi_parole_senza_sinonimi_e_none ________________
+----------------------------- Captured stdout call -----------------------------
+
+============================================================
+COMPARISON: Replace Synonyms on feature 't'
+============================================================
+Modified 10 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    3: w3 teacher → w3 teacher
+Row   11: w11 teacher → w11 teacher
+Row   17: w17 teacher → w17 teacher
+Row   24: w24 teacher → w24 teacher
+Row   29: w29 teacher → w29 instructor
+Row   64: w64 teacher → w64 educator
+Row   70: w70 teacher → w70 teacher
+Row   82: w82 teacher → w82 instructor
+Row   93: w93 teacher → w93 educator
+Row   97: w97 teacher → w97 educator
+
+============================================================
+
+
+============================================================
+COMPARISON: Replace Synonyms on feature 't'
+============================================================
+Modified 10 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    4: None → None
+Row   25: None → None
+Row   29: None → None
+Row   32: None → None
+Row   38: None → None
+Row   51: None → None
+Row   58: None → None
+Row   68: None → None
+Row   79: None → None
+Row   85: None → None
+
+============================================================
+
+___________________ test_ut42_add_noise_fino_a_45_categorie ____________________
+----------------------------- Captured stdout call -----------------------------
+
+============================================================
+COMPARISON: Add Noise on feature 'c'
+============================================================
+Modified 10 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    3: v3 → d3
+Row   11: v3 → d3
+Row   17: v1 → vt
+Row   24: v0 → 0v
+Row   29: v1 → vt
+Row   64: v0 → 0v
+Row   70: v2 → v2bb
+Row   82: v2 → v2bb
+Row   93: v1 → vt
+Row   97: v1 → vt
+
+============================================================
+
+
+============================================================
+COMPARISON: Add Noise on feature 't'
+============================================================
+Modified 100 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    0: None → None
+Row    1: None → None
+Row    2: None → None
+Row    3: None → None
+Row    4: None → None
+Row    5: None → None
+Row    6: None → None
+Row    7: None → None
+Row    8: None → None
+Row    9: None → None
+Row   10: None → None
+Row   11: None → None
+Row   12: None → None
+Row   13: None → None
+Row   14: None → None
+Row   15: None → None
+Row   16: None → None
+Row   17: None → None
+Row   18: None → None
+Row   19: None → None
+Row   20: None → None
+Row   21: None → None
+Row   22: None → None
+Row   23: None → None
+Row   24: None → None
+Row   25: None → None
+Row   26: None → None
+Row   27: None → None
+Row   28: None → None
+Row   29: None → None
+Row   30: None → None
+Row   31: None → None
+Row   32: None → None
+Row   33: None → None
+Row   34: None → None
+Row   35: None → None
+Row   36: None → None
+Row   37: None → None
+Row   38: None → None
+Row   39: None → None
+Row   40: None → None
+Row   41: None → None
+Row   42: None → None
+Row   43: None → None
+Row   44: None → None
+Row   45: None → None
+Row   46: None → None
+Row   47: None → None
+Row   48: None → None
+Row   49: None → None
+Row   50: v0 → vh
+Row   51: v1 → l1v
+Row   52: v2 → u2
+Row   53: v3 → 3rv
+Row   54: v0 → vh
+Row   55: v1 → l1v
+Row   56: v2 → u2
+Row   57: v3 → 3rv
+Row   58: v0 → vh
+Row   59: v1 → l1v
+Row   60: v2 → u2
+Row   61: v3 → 3rv
+Row   62: v0 → vh
+Row   63: v1 → l1v
+Row   64: v2 → u2
+Row   65: v3 → 3rv
+Row   66: v0 → vh
+Row   67: v1 → l1v
+Row   68: v2 → u2
+Row   69: v3 → 3rv
+Row   70: v0 → vh
+Row   71: v1 → l1v
+Row   72: v2 → u2
+Row   73: v3 → 3rv
+Row   74: v0 → vh
+Row   75: v1 → l1v
+Row   76: v2 → u2
+Row   77: v3 → 3rv
+Row   78: v0 → vh
+Row   79: v1 → l1v
+Row   80: v2 → u2
+Row   81: v3 → 3rv
+Row   82: v0 → vh
+Row   83: v1 → l1v
+Row   84: v2 → u2
+Row   85: v3 → 3rv
+Row   86: v0 → vh
+Row   87: v1 → l1v
+Row   88: v2 → u2
+Row   89: v3 → 3rv
+Row   90: v0 → vh
+Row   91: v1 → l1v
+Row   92: v2 → u2
+Row   93: v3 → 3rv
+Row   94: v0 → vh
+Row   95: v1 → l1v
+Row   96: v2 → u2
+Row   97: v3 → 3rv
+Row   98: v0 → vh
+Row   99: v1 → l1v
+
+============================================================
+
+
+============================================================
+COMPARISON: Add Noise on feature 't'
+============================================================
+Modified 90 rows out of 90 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    0: val00 → vah00
+Row    1: val01 → val0a1
+Row    2: val02 → val02v
+Row    3: val03 → va3l0
+Row    4: val04 → vxlr04
+Row    5: val05 → va5l0
+Row    6: val06 → val0o6
+Row    7: val07 → vajl07
+Row    8: val08 → a0lz
+Row    9: val09 → vald09
+Row   10: val10 → va10
+Row   11: val11 → va1lr1
+Row   12: val12 →  el12
+Row   13: val13 → vl31
+Row   14: val14 → val14
+Row   15: val15 → dva1l5
+Row   16: val16 → al1
+Row   17: val17 → vav1
+Row   18: val18 → vala1 8
+Row   19: val19 → avl19q
+Row   20: val20 → va20
+Row   21: val21 → vla21
+Row   22: val22 → val2
+Row   23: val23 → va2k3
+Row   24: val24 → val2y4
+Row   25: val25 → kvau25
+Row   26: val26 → arvl26
+Row   27: val27 → vasr2 7
+Row   28: val28 → vl8
+Row   29: val29 → ovla9
+Row   30: val30 → aval0
+Row   31: val31 → va3u
+Row   32: val32 → val
+Row   33: val33 → cagl33
+Row   34: val34 → oal34
+Row   35: val35 → iv3l5
+Row   36: val36 → va3l6
+Row   37: val37 → avl3
+Row   38: val38 → o38
+Row   39: val39 → avpl39
+Row   40: val40 → vla40
+Row   41: val41 → vl41
+Row   42: val42 → bal42
+Row   43: val43 → valn43bw
+Row   44: val44 → vcl44
+Row   45: val00 → vah00
+Row   46: val01 → val0a1
+Row   47: val02 → val02v
+Row   48: val03 → va3l0
+Row   49: val04 → vxlr04
+Row   50: val05 → va5l0
+Row   51: val06 → val0o6
+Row   52: val07 → vajl07
+Row   53: val08 → a0lz
+Row   54: val09 → vald09
+Row   55: val10 → va10
+Row   56: val11 → va1lr1
+Row   57: val12 →  el12
+Row   58: val13 → vl31
+Row   59: val14 → val14
+Row   60: val15 → dva1l5
+Row   61: val16 → al1
+Row   62: val17 → vav1
+Row   63: val18 → vala1 8
+Row   64: val19 → avl19q
+Row   65: val20 → va20
+Row   66: val21 → vla21
+Row   67: val22 → val2
+Row   68: val23 → va2k3
+Row   69: val24 → val2y4
+Row   70: val25 → kvau25
+Row   71: val26 → arvl26
+Row   72: val27 → vasr2 7
+Row   73: val28 → vl8
+Row   74: val29 → ovla9
+Row   75: val30 → aval0
+Row   76: val31 → va3u
+Row   77: val32 → val
+Row   78: val33 → cagl33
+Row   79: val34 → oal34
+Row   80: val35 → iv3l5
+Row   81: val36 → va3l6
+Row   82: val37 → avl3
+Row   83: val38 → o38
+Row   84: val39 → avpl39
+Row   85: val40 → vla40
+Row   86: val41 → vl41
+Row   87: val42 → bal42
+Row   88: val43 → valn43bw
+Row   89: val44 → vcl44
+
+============================================================
+
+_____________________ test_ut43_add_noise_piu_di_45_e_none _____________________
+----------------------------- Captured stdout call -----------------------------
+
+============================================================
+COMPARISON: Add Noise on feature 't'
+============================================================
+Modified 10 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    3: w3 teacher → l3 tearcherv
+Row   11: w11 teacher → w11 teacherv
+Row   17: w17 teacher → w17 tecaher
+Row   24: w24 teacher → w24 teather
+Row   29: w29 teacher → w2l9 tecaher
+Row   64: w64 teacher → w64 bteachebr
+Row   70: w70 teacher → w70 thacher
+Row   82: w82 teacher → w82 teachaer
+Row   93: w93 teacher → w9d teacher
+Row   97: w97 teacher → w97teahcea
+
+============================================================
+
+
+============================================================
+COMPARISON: Add Noise on feature 't'
+============================================================
+Modified 100 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    0: value 0 → vbluuen 0
+Row    1: value 1 → laue 1
+Row    2: value 2 → mvalue 2
+Row    3: value 3 → value3 
+Row    4: value 4 → vlaue h
+Row    5: value 5 → vvaylue 5
+Row    6: value 6 → vaqlue 
+Row    7: value 7 → ivalue7
+Row    8: value 8 → aalmue8 
+Row    9: value 9 → valule 
+Row   10: value 10 → vdalue 10
+Row   11: value 11 → varkue 1 1
+Row   12: value 12 → avu 12
+Row   13: value 13 → valuex a13
+Row   14: value 14 → alue 14
+Row   15: value 15 → valu e1d5
+Row   16: value 16 → valurs 1
+Row   17: value 17 → valu e17
+Row   18: value 18 → vaoloue 18
+Row   19: value 19 → value1 9
+Row   20: value 20 → vaul e20
+Row   21: value 21 → value1
+Row   22: value 22 → valeuv2
+Row   23: value 23 → ovlueg 23
+Row   24: value 24 → ovale u24
+Row   25: value 25 → vlue 2j
+Row   26: value 26 → vale 2
+Row   27: value 27 → value 27
+Row   28: value 28 → hvaleu 28
+Row   29: value 29 → vjlue2 9
+Row   30: value 30 → valueb03
+Row   31: value 31 → alce 1
+Row   32: value 32 → vaelu 32
+Row   33: value 33 → value b33
+Row   34: value 34 → valu 34
+Row   35: value 35 → calue 5
+Row   36: value 36 → aleu36
+Row   37: value 37 → vaule 37
+Row   38: value 38 → vaxue 83r
+Row   39: value 39 → alu e39
+Row   40: value 40 → valce 40
+Row   41: value 41 → vaule 41
+Row   42: value 42 →  leue 42
+Row   43: value 43 → eviue 43
+Row   44: value 44 → vaue 44
+Row   45: value 45 → vrue 5
+Row   46: value 46 → kvalue 46
+Row   47: value 47 → vole 4
+Row   48: value 48 → vzlu e48
+Row   49: value 49 → valu 49
+Row   50: None → None
+Row   51: None → None
+Row   52: None → None
+Row   53: None → None
+Row   54: None → None
+Row   55: None → None
+Row   56: None → None
+Row   57: None → None
+Row   58: None → None
+Row   59: None → None
+Row   60: None → None
+Row   61: None → None
+Row   62: None → None
+Row   63: None → None
+Row   64: None → None
+Row   65: None → None
+Row   66: None → None
+Row   67: None → None
+Row   68: None → None
+Row   69: None → None
+Row   70: None → None
+Row   71: None → None
+Row   72: None → None
+Row   73: None → None
+Row   74: None → None
+Row   75: None → None
+Row   76: None → None
+Row   77: None → None
+Row   78: None → None
+Row   79: None → None
+Row   80: None → None
+Row   81: None → None
+Row   82: None → None
+Row   83: None → None
+Row   84: None → None
+Row   85: None → None
+Row   86: None → None
+Row   87: None → None
+Row   88: None → None
+Row   89: None → None
+Row   90: None → None
+Row   91: None → None
+Row   92: None → None
+Row   93: None → None
+Row   94: None → None
+Row   95: None → None
+Row   96: None → None
+Row   97: None → None
+Row   98: None → None
+Row   99: None → None
+
+============================================================
+
+
+============================================================
+COMPARISON: Add Noise on feature 't'
+============================================================
+Modified 92 rows out of 92 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    0: val00 → valx
+Row    1: val01 → vla1a
+Row    2: val02 → avl2
+Row    3: val03 → vlx03
+Row    4: val04 → val4
+Row    5: val05 → avl5
+Row    6: val06 → la6
+Row    7: val07 → mva07
+Row    8: val08 → vealk8
+Row    9: val09 → va le0
+Row   10: val10 → v lz10
+Row   11: val11 → 1al1
+Row   12: val12 → vkal12
+Row   13: val13 → vyl13
+Row   14: val14 → vl1zl4
+Row   15: val15 → vla15
+Row   16: val16 → vale16
+Row   17: val17 → vla17
+Row   18: val18 → val8p
+Row   19: val19 → lal19
+Row   20: val20 → val2k0
+Row   21: val21 → val2m1
+Row   22: val22 → vazl22
+Row   23: val23 → va3i
+Row   24: val24 → avl24n
+Row   25: val25 → valg2
+Row   26: val26 → arl26
+Row   27: val27 → lap7
+Row   28: val28 → val
+Row   29: val29 → av2l9h
+Row   30: val30 → vagl30
+Row   31: val31 → vax13
+Row   32: val32 → vas32
+Row   33: val33 → va33
+Row   34: val34 → vaplr34
+Row   35: val35 → val3
+Row   36: val36 → vaa l36k
+Row   37: val37 → al37
+Row   38: val38 → vl38
+Row   39: val39 → aali9
+Row   40: val40 → val40v
+Row   41: val41 → vlp1
+Row   42: val42 → vwalo2
+Row   43: val43 → al43r
+Row   44: val44 → va4
+Row   45: val45 → va45z
+Row   46: val00 → iax0n
+Row   47: val01 → avlu1
+Row   48: val02 → vaml02
+Row   49: val03 → van03
+Row   50: val04 → val4
+Row   51: val05 → vath05
+Row   52: val06 → val60
+Row   53: val07 → vl0a7
+Row   54: val08 → va0c
+Row   55: val09 → vdak9
+Row   56: val10 → vald0s
+Row   57: val11 → vbal1z
+Row   58: val12 → zval21
+Row   59: val13 → vaw3
+Row   60: val14 → va4l
+Row   61: val15 → val5
+Row   62: val16 → val1v6
+Row   63: val17 → a1l7
+Row   64: val18 → vabl1
+Row   65: val19 → vlqa19
+Row   66: val20 → vl20
+Row   67: val21 → lvl21
+Row   68: val22 → al22
+Row   69: val23 → vl2l3
+Row   70: val24 → vla2h4
+Row   71: val25 → va5
+Row   72: val26 → avl26
+Row   73: val27 → vhl
+Row   74: val28 → phal28
+Row   75: val29 → vasl92n
+Row   76: val30 → vaal30
+Row   77: val31 → vla31
+Row   78: val32 → awvl3o
+Row   79: val33 → avl3
+Row   80: val34 → vajl3
+Row   81: val35 → qealc5
+Row   82: val36 → bl36m
+Row   83: val37 → val73
+Row   84: val38 → val8
+Row   85: val39 → alv39
+Row   86: val40 → ao04
+Row   87: val41 → v4lv1
+Row   88: val42 → bax42
+Row   89: val43 → ml43
+Row   90: val44 → xal44
+Row   91: val45 → v54
+
+============================================================
+
+______________ test_ut45_operatori_riproducibili_con_stesso_seme _______________
+----------------------------- Captured stdout call -----------------------------
+
+============================================================
+COMPARISON: Increment/Decrement Feature on feature 'f'
+============================================================
+Modified 20 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    0: 0.0 → -2.3972685459487875
+Row    3: 3.0 → 5.712586994840094
+Row    4: 4.0 → 8.30936498873601
+Row   11: 11.0 → 12.449259113725649
+Row   14: 14.0 → 10.205757733916505
+Row   17: 17.0 → 18.886203700583845
+Row   24: 24.0 → 28.811577873189258
+Row   29: 29.0 → 29.324013411424264
+Row   40: 40.0 → 36.31859822951434
+Row   43: 43.0 → 39.84268799947516
+Row   48: 48.0 → 45.32851448231263
+Row   59: 59.0 → 57.40664756783891
+Row   64: 64.0 → 67.21180258484857
+Row   66: 66.0 → 61.36404037964232
+Row   70: 70.0 → 71.93135615637999
+Row   79: 79.0 → 76.43537667331385
+Row   82: 82.0 → 80.39756362775475
+Row   83: 83.0 → 81.97163297427944
+Row   93: 93.0 → 91.72106675772369
+Row   97: 97.0 → 94.20355674321695
+
+============================================================
+
+
+============================================================
+COMPARISON: Scale Values on feature 'f'
+============================================================
+Modified 20 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row   24: 24.0 → 27.663838261938587
+Row   25: 25.0 → 26.21613951608731
+Row   32: 32.0 → 27.17462488963446
+Row   34: 34.0 → 39.704576528773984
+Row   39: 39.0 → 33.957626006696174
+Row   44: 44.0 → 48.681612950470964
+Row   46: 46.0 → 54.185720543361796
+Row   52: 52.0 → 42.42661139548105
+Row   56: 56.0 → 46.939608465156645
+Row   57: 57.0 → 54.73601557206172
+Row   60: 60.0 → 63.59835336087839
+Row   64: 64.0 → 76.0855978904032
+Row   69: 69.0 → 63.706860097812516
+Row   75: 75.0 → 62.243812706193324
+Row   84: 84.0 → 68.37559261701344
+Row   85: 85.0 → 74.9276389620391
+Row   86: 86.0 → 69.23740137873558
+Row   90: 90.0 → 86.95055480008268
+Row   94: 94.0 → 91.72374430604867
+Row   97: 97.0 → 94.2632954606876
+
+============================================================
+
+
+============================================================
+COMPARISON: Category Flip on feature 'c'
+============================================================
+Modified 13 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    5: a → a
+Row    5: a → a
+Row   22: a → c
+Row   23: a → d
+Row   23: a → d
+Row   38: b → d
+Row   46: b → a
+Row   50: c → b
+Row   61: c → a
+Row   70: c → b
+Row   89: d → b
+Row   91: d → a
+Row   97: d → b
+
+============================================================
+
+
+============================================================
+COMPARISON: Replace Synonyms on feature 't'
+============================================================
+Modified 10 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    6: w6 teacher → w6 teacher
+Row   11: w11 teacher → w11 teacher
+Row   18: w18 teacher → w18 teacher
+Row   28: w28 teacher → w28 teacher
+Row   40: w40 teacher → w40 instructor
+Row   62: w62 teacher → w62 educator
+Row   76: w76 teacher → w76 teacher
+Row   78: w78 teacher → w78 teacher
+Row   86: w86 teacher → w86 teacher
+Row   98: w98 teacher → w98 instructor
+
+============================================================
+
+
+============================================================
+COMPARISON: Add Noise on feature 't'
+============================================================
+Modified 10 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    1: w1 teacher → 1 tecahzr
+Row   10: w10 teacher → w10 teadcher
+Row   20: w20 teacher → 20e teacher
+Row   26: w26 teacher → w26ateacoher
+Row   42: w42 teacher → w42 eacher
+Row   70: w70 teacher → w70 teache
+Row   73: w73 teacher → w7 teahcer
+Row   77: w77 teacher → w77 ercaher
+Row   86: w86 teacher → w86 teacbrre
+Row   94: w94 teacher → w94 jdeacher
+
+============================================================
+
+
+============================================================
+COMPARISON: Increment/Decrement Feature on feature 'f'
+============================================================
+Modified 20 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    0: 0.0 → -2.3972685459487875
+Row    3: 3.0 → 5.712586994840094
+Row    4: 4.0 → 8.30936498873601
+Row   11: 11.0 → 12.449259113725649
+Row   14: 14.0 → 10.205757733916505
+Row   17: 17.0 → 18.886203700583845
+Row   24: 24.0 → 28.811577873189258
+Row   29: 29.0 → 29.324013411424264
+Row   40: 40.0 → 36.31859822951434
+Row   43: 43.0 → 39.84268799947516
+Row   48: 48.0 → 45.32851448231263
+Row   59: 59.0 → 57.40664756783891
+Row   64: 64.0 → 67.21180258484857
+Row   66: 66.0 → 61.36404037964232
+Row   70: 70.0 → 71.93135615637999
+Row   79: 79.0 → 76.43537667331385
+Row   82: 82.0 → 80.39756362775475
+Row   83: 83.0 → 81.97163297427944
+Row   93: 93.0 → 91.72106675772369
+Row   97: 97.0 → 94.20355674321695
+
+============================================================
+
+
+============================================================
+COMPARISON: Scale Values on feature 'f'
+============================================================
+Modified 20 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row   24: 24.0 → 27.663838261938587
+Row   25: 25.0 → 26.21613951608731
+Row   32: 32.0 → 27.17462488963446
+Row   34: 34.0 → 39.704576528773984
+Row   39: 39.0 → 33.957626006696174
+Row   44: 44.0 → 48.681612950470964
+Row   46: 46.0 → 54.185720543361796
+Row   52: 52.0 → 42.42661139548105
+Row   56: 56.0 → 46.939608465156645
+Row   57: 57.0 → 54.73601557206172
+Row   60: 60.0 → 63.59835336087839
+Row   64: 64.0 → 76.0855978904032
+Row   69: 69.0 → 63.706860097812516
+Row   75: 75.0 → 62.243812706193324
+Row   84: 84.0 → 68.37559261701344
+Row   85: 85.0 → 74.9276389620391
+Row   86: 86.0 → 69.23740137873558
+Row   90: 90.0 → 86.95055480008268
+Row   94: 94.0 → 91.72374430604867
+Row   97: 97.0 → 94.2632954606876
+
+============================================================
+
+
+============================================================
+COMPARISON: Category Flip on feature 'c'
+============================================================
+Modified 13 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    5: a → a
+Row    5: a → a
+Row   22: a → c
+Row   23: a → d
+Row   23: a → d
+Row   38: b → d
+Row   46: b → a
+Row   50: c → b
+Row   61: c → a
+Row   70: c → b
+Row   89: d → b
+Row   91: d → a
+Row   97: d → b
+
+============================================================
+
+
+============================================================
+COMPARISON: Replace Synonyms on feature 't'
+============================================================
+Modified 10 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    6: w6 teacher → w6 teacher
+Row   11: w11 teacher → w11 teacher
+Row   18: w18 teacher → w18 teacher
+Row   28: w28 teacher → w28 teacher
+Row   40: w40 teacher → w40 instructor
+Row   62: w62 teacher → w62 educator
+Row   76: w76 teacher → w76 teacher
+Row   78: w78 teacher → w78 teacher
+Row   86: w86 teacher → w86 teacher
+Row   98: w98 teacher → w98 instructor
+
+============================================================
+
+
+============================================================
+COMPARISON: Add Noise on feature 't'
+============================================================
+Modified 10 rows out of 100 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+Row    1: w1 teacher → 1 tecahzr
+Row   10: w10 teacher → w10 teadcher
+Row   20: w20 teacher → 20e teacher
+Row   26: w26 teacher → w26ateacoher
+Row   42: w42 teacher → w42 eacher
+Row   70: w70 teacher → w70 teache
+Row   73: w73 teacher → w7 teahcer
+Row   77: w77 teacher → w77 ercaher
+Row   86: w86 teacher → w86 teacbrre
+Row   94: w94 teacher → w94 jdeacher
+
+============================================================
+
+______________ test_ut07_drop_ignored_features_una_sola_presente _______________
+----------------------------- Captured stdout call -----------------------------
+Dropping ignored features for adult.csv: ['fnlwgt']
+_________________ test_ut08_drop_ignored_features_voce_default _________________
+----------------------------- Captured stdout call -----------------------------
+Dropping ignored features for senza_voce.csv: ['id']
+__________________________ test_ut15_clean_data_only ___________________________
+----------------------------- Captured stdout call -----------------------------
+Dropping ignored features for adult.csv: ['fnlwgt']
+___________ test_ut48_export_schema_delta_e_percentuale_con_pre_zero ___________
+----------------------------- Captured stdout call -----------------------------
+
+✓ Streamlined results exported: /tmp/pytest-of-root/pytest-0/test_ut48_export_schema_delta_0/src/utils/../../results/results_zz_20261220_114752.csv
+_________________________ test_ut50_aggregate_results __________________________
+----------------------------- Captured stdout call -----------------------------
+Aggregating results from /tmp/pytest-of-root/pytest-0/test_ut50_aggregate_results0...
+No 'results_*.csv' files found in results folder.
+Aggregating results from /tmp/pytest-of-root/pytest-0/test_ut50_aggregate_results0...
+Found 2 files: ['results_y_1.csv', 'results_x_1.csv']
+Aggregated results saved to: /tmp/pytest-of-root/pytest-0/test_ut50_aggregate_results0/results.csv
+----------- generated xml file: /home/claude/run/out/run1_junit.xml ------------
+============================== slowest durations ===============================
+164.33s setup    tests/system/test_regressione.py::test_rg02_generazione
+52.11s call     tests/system/test_regressione.py::test_rg01_riproducibilita_seme_fissato
+13.78s call     tests/system/test_uc01_dati_in_ingresso.py::test_tc_s12_etichetta_non_intera
+10.30s call     tests/system/test_uc01_mutazione_export.py::test_tc_s13_etichetta_assente_caratterizza_pr01
+6.03s call     tests/system/test_uc01_mutazione_export.py::test_tc_s14_target_1_2_upp_ppp_sono_medie
+5.49s call     tests/system/test_uc01_dati_in_ingresso.py::test_tc_s09_configurazione_non_valida_solo_non_numeriche
+4.93s call     tests/system/test_uc01_mutazione_export.py::test_tc_s07_flusso_completo_mini
+4.49s call     tests/system/test_uc01_mutazione_export.py::test_tc_s10_errore_su_un_operatore_non_interrompe_flusso
+2.51s call     tests/integration/test_mutazione_export_analisi.py::test_it03_s7_verso_s9_mini_cat
+2.29s call     tests/system/test_uc01_dati_in_ingresso.py::test_tc_s01_s02_errore_di_caricamento[TC-S01-NF2-file-assente]
+2.18s call     tests/system/test_uc01_dati_in_ingresso.py::test_tc_s03_s04_s05_eccezione_non_gestita[TC-S04-RW4-nessuna-riga-completa]
+2.17s call     tests/system/test_uc01_dati_in_ingresso.py::test_tc_s08_nessuna_voce_solo_numeriche
+2.06s call     tests/system/test_uc01_dati_in_ingresso.py::test_tc_s03_s04_s05_eccezione_non_gestita[TC-S05-TG2-target-escluso]
+1.90s call     tests/system/test_uc01_mutazione_export.py::test_tc_s11_wordnet_non_disponibile
+1.89s call     tests/system/test_uc01_dati_in_ingresso.py::test_tc_s01_s02_errore_di_caricamento[TC-S02-NF3-file-vuoto]
+1.86s call     tests/system/test_uc01_dati_in_ingresso.py::test_tc_s03_s04_s05_eccezione_non_gestita[TC-S03-RW3-solo-intestazione]
+1.85s call     tests/system/test_uc01_mutazione_export.py::test_tc_s06_nessuna_feature_da_mutare
+1.34s call     tests/system/test_uc02_contenuto_risultati.py::test_tc_a02_nessuna_riga_valida
+1.13s call     tests/system/test_uc02_contenuto_risultati.py::test_tc_a07_un_solo_esperimento
+1.03s call     tests/system/test_uc02_contenuto_risultati.py::test_tc_a06_due_file_dello_stesso_dataset
+0.99s call     tests/system/test_uc02_contenuto_risultati.py::test_tc_a09_sintomi_in_diminuzione_e_misti
+0.98s call     tests/system/test_uc02_contenuto_risultati.py::test_tc_a08_due_dataset
+0.97s call     tests/system/test_uc02_file_presenti.py::test_tc_a01_nessun_file
+0.88s call     tests/system/test_regressione.py::test_rg04_confronto_l2
+0.85s call     tests/system/test_uc02_contenuto_risultati.py::test_tc_a03_un_dataset_cinque_esperimenti
+0.84s call     tests/system/test_uc02_contenuto_risultati.py::test_tc_a04_righe_con_variazione_infinita_o_mancante
+0.82s call     tests/system/test_uc02_file_presenti.py::test_tc_a05_solo_results_csv
+0.43s call     tests/integration/test_mutazione_export_analisi.py::test_it02_s3_verso_s7_mini_num
+0.22s teardown tests/unit/test_symptom_calculator.py::test_ut35_sintomi_indipendenti_da_positive_label
+0.11s setup    tests/integration/test_acquisizione.py::test_it01_acquisizione_mini_csv
+0.10s call     tests/system/test_regressione.py::test_rg03_confronto_l1
+0.09s setup    tests/system/test_regressione.py::test_rg03_confronto_l1
+0.06s teardown tests/system/test_regressione.py::test_rg04_confronto_l2
+0.05s call     tests/system/test_regressione.py::test_rg02_generazione
+0.05s teardown tests/system/test_uc01_mutazione_export.py::test_tc_s13_etichetta_assente_caratterizza_pr01
+0.04s teardown tests/system/test_uc01_dati_in_ingresso.py::test_tc_s12_etichetta_non_intera
+0.04s teardown tests/system/test_regressione.py::test_rg01_riproducibilita_seme_fissato
+0.03s teardown tests/system/test_uc01_dati_in_ingresso.py::test_tc_s08_nessuna_voce_solo_numeriche
+0.03s call     tests/unit/test_symptom_calculator.py::test_ut33_mutual_information_target_numerico[VL11-20-valori]
+0.03s teardown tests/system/test_uc01_mutazione_export.py::test_tc_s14_target_1_2_upp_ppp_sono_medie
+0.03s teardown tests/system/test_uc01_dati_in_ingresso.py::test_tc_s01_s02_errore_di_caricamento[TC-S02-NF3-file-vuoto]
+0.03s teardown tests/system/test_uc01_dati_in_ingresso.py::test_tc_s09_configurazione_non_valida_solo_non_numeriche
+0.03s teardown tests/system/test_uc02_contenuto_risultati.py::test_tc_a02_nessuna_riga_valida
+0.03s teardown tests/system/test_uc01_dati_in_ingresso.py::test_tc_s03_s04_s05_eccezione_non_gestita[TC-S05-TG2-target-escluso]
+0.02s teardown tests/system/test_uc01_dati_in_ingresso.py::test_tc_s03_s04_s05_eccezione_non_gestita[TC-S03-RW3-solo-intestazione]
+0.02s call     tests/unit/test_mutation_operator.py::test_ut45_operatori_riproducibili_con_stesso_seme
+0.02s teardown tests/system/test_uc01_dati_in_ingresso.py::test_tc_s03_s04_s05_eccezione_non_gestita[TC-S04-RW4-nessuna-riga-completa]
+0.02s teardown tests/system/test_uc01_mutazione_export.py::test_tc_s07_flusso_completo_mini
+0.02s teardown tests/system/test_uc01_mutazione_export.py::test_tc_s10_errore_su_un_operatore_non_interrompe_flusso
+0.02s teardown tests/system/test_uc01_mutazione_export.py::test_tc_s11_wordnet_non_disponibile
+0.02s teardown tests/system/test_uc01_mutazione_export.py::test_tc_s06_nessuna_feature_da_mutare
+0.02s teardown tests/system/test_uc01_dati_in_ingresso.py::test_tc_s01_s02_errore_di_caricamento[TC-S01-NF2-file-assente]
+0.02s call     tests/unit/test_mutation_operator.py::test_ut42_add_noise_fino_a_45_categorie
+0.02s call     tests/unit/test_mutation_operator.py::test_ut43_add_noise_piu_di_45_e_none
+0.01s call     tests/unit/test_symptom_calculator.py::test_ut28_sintomi_attributo_numerico
+0.01s call     tests/unit/test_mutation_operator.py::test_ut40_category_flip_con_valori_mancanti
+0.01s call     tests/unit/test_symptom_calculator.py::test_ut35_sintomi_indipendenti_da_positive_label
+0.01s call     tests/unit/test_mutation_operator.py::test_ut39_scale_float_e_intero
+0.01s call     tests/integration/test_acquisizione.py::test_it01_acquisizione_mini_csv
+0.01s call     tests/unit/test_symptom_calculator.py::test_ut33_mutual_information_target_numerico[CE16-30-valori]
+0.01s call     tests/unit/test_symptom_calculator.py::test_ut33_mutual_information_target_numerico[VL11-21-valori]
+0.01s call     tests/unit/test_mutation_operator.py::test_ut37_increment_decrement_float_20_percent
+0.01s call     tests/unit/test_symptom_calculator.py::test_ut29_sintomi_attributo_testuale
+0.01s call     tests/unit/test_symptom_calculator.py::test_ut32_sintomi_target_sempre_zero
+
+(200 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+PASSED tests/integration/test_acquisizione.py::test_it01_acquisizione_mini_csv
+PASSED tests/integration/test_mutazione_export_analisi.py::test_it02_s3_verso_s7_mini_num
+PASSED tests/integration/test_mutazione_export_analisi.py::test_it03_s7_verso_s9_mini_cat
+PASSED tests/system/test_regressione.py::test_rg01_riproducibilita_seme_fissato
+PASSED tests/system/test_regressione.py::test_rg02_generazione
+PASSED tests/system/test_regressione.py::test_rg03_confronto_l1
+PASSED tests/system/test_regressione.py::test_rg04_confronto_l2
+PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s01_s02_errore_di_caricamento[TC-S01-NF2-file-assente]
+PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s01_s02_errore_di_caricamento[TC-S02-NF3-file-vuoto]
+PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s03_s04_s05_eccezione_non_gestita[TC-S03-RW3-solo-intestazione]
+PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s03_s04_s05_eccezione_non_gestita[TC-S04-RW4-nessuna-riga-completa]
+PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s03_s04_s05_eccezione_non_gestita[TC-S05-TG2-target-escluso]
+PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s08_nessuna_voce_solo_numeriche
+PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s09_configurazione_non_valida_solo_non_numeriche
+PASSED tests/system/test_uc01_dati_in_ingresso.py::test_tc_s12_etichetta_non_intera
+PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s06_nessuna_feature_da_mutare
+PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s07_flusso_completo_mini
+PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s10_errore_su_un_operatore_non_interrompe_flusso
+PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s11_wordnet_non_disponibile
+PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s13_etichetta_assente_caratterizza_pr01
+PASSED tests/system/test_uc01_mutazione_export.py::test_tc_s14_target_1_2_upp_ppp_sono_medie
+PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a02_nessuna_riga_valida
+PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a03_un_dataset_cinque_esperimenti
+PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a04_righe_con_variazione_infinita_o_mancante
+PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a06_due_file_dello_stesso_dataset
+PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a07_un_solo_esperimento
+PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a08_due_dataset
+PASSED tests/system/test_uc02_contenuto_risultati.py::test_tc_a09_sintomi_in_diminuzione_e_misti
+PASSED tests/system/test_uc02_file_presenti.py::test_tc_a01_nessun_file
+PASSED tests/system/test_uc02_file_presenti.py::test_tc_a05_solo_results_csv
+PASSED tests/unit/test_analysis_helpers.py::test_ut16_get_applicable_operators[CE01-numerica-non-intera]
+PASSED tests/unit/test_analysis_helpers.py::test_ut16_get_applicable_operators[CE02-non-numerica]
+PASSED tests/unit/test_analysis_helpers.py::test_ut16_get_applicable_operators[CE03-categoriale-intera]
+PASSED tests/unit/test_file_utils.py::test_ut49_crea_cartella_feature_anche_se_esiste
+PASSED tests/unit/test_loader.py::test_ut01_load_dataset_percorso_inesistente
+PASSED tests/unit/test_loader.py::test_ut02_load_dataset_file_vuoto
+PASSED tests/unit/test_loader.py::test_ut03_load_dataset_csv_valido
+PASSED tests/unit/test_mutation_operator.py::test_ut36_operatori_rifiutano_input_non_validi
+PASSED tests/unit/test_mutation_operator.py::test_ut37_increment_decrement_float_20_percent
+PASSED tests/unit/test_mutation_operator.py::test_ut38_increment_decrement_intero_preserva_tipo
+PASSED tests/unit/test_mutation_operator.py::test_ut39_scale_float_e_intero
+PASSED tests/unit/test_mutation_operator.py::test_ut40_category_flip_con_valori_mancanti
+PASSED tests/unit/test_mutation_operator.py::test_ut41_sinonimi_parole_senza_sinonimi_e_none
+PASSED tests/unit/test_mutation_operator.py::test_ut42_add_noise_fino_a_45_categorie
+PASSED tests/unit/test_mutation_operator.py::test_ut43_add_noise_piu_di_45_e_none
+PASSED tests/unit/test_mutation_operator.py::test_ut44_introduce_noise_limiti_di_lunghezza
+PASSED tests/unit/test_mutation_operator.py::test_ut45_operatori_riproducibili_con_stesso_seme
+PASSED tests/unit/test_preprocessor.py::test_ut04_load_config_baseline
+PASSED tests/unit/test_preprocessor.py::test_ut05_load_config_apertura_fallita
+PASSED tests/unit/test_preprocessor.py::test_ut06_drop_ignored_features_dataset_name_none
+PASSED tests/unit/test_preprocessor.py::test_ut07_drop_ignored_features_una_sola_presente
+PASSED tests/unit/test_preprocessor.py::test_ut08_drop_ignored_features_voce_default
+PASSED tests/unit/test_preprocessor.py::test_ut09_identify_feature_types[R06-numeric-integer]
+PASSED tests/unit/test_preprocessor.py::test_ut09_identify_feature_types[R07-numeric-float]
+PASSED tests/unit/test_preprocessor.py::test_ut09_identify_feature_types[R08-categorical-binary]
+PASSED tests/unit/test_preprocessor.py::test_ut09_identify_feature_types[R09-categorical-nominal]
+PASSED tests/unit/test_preprocessor.py::test_ut09_identify_feature_types[L85-falso-datetime]
+PASSED tests/unit/test_preprocessor.py::test_ut10_handle_missing_values_input_non_dataframe
+PASSED tests/unit/test_preprocessor.py::test_ut11_handle_missing_values_dataframe_vuoto
+PASSED tests/unit/test_preprocessor.py::test_ut12_handle_missing_values_righe_rimosse
+PASSED tests/unit/test_preprocessor.py::test_ut13_handle_missing_values_nessun_mancante
+PASSED tests/unit/test_preprocessor.py::test_ut14_handle_missing_values_ogni_riga_con_un_mancante
+PASSED tests/unit/test_preprocessor.py::test_ut15_clean_data_only
+PASSED tests/unit/test_result_handlers.py::test_ut46_export_lista_vuota
+PASSED tests/unit/test_result_handlers.py::test_ut47_export_senza_sintomi_esportabili
+PASSED tests/unit/test_result_handlers.py::test_ut48_export_schema_delta_e_percentuale_con_pre_zero
+PASSED tests/unit/test_run_analysis_rq1.py::test_ut50_aggregate_results
+PASSED tests/unit/test_symptom_calculator.py::test_ut17_gini_serie_vuota_frequenze_uguali_e_diverse
+PASSED tests/unit/test_symptom_calculator.py::test_ut18_shannon_un_valore_e_due_equiprobabili
+PASSED tests/unit/test_symptom_calculator.py::test_ut19_simpson_frequenze_uguali_e_un_valore
+PASSED tests/unit/test_symptom_calculator.py::test_ut20_imbalance_ratio_serie_vuota_e_frequenze_diverse
+PASSED tests/unit/test_symptom_calculator.py::test_ut21_init_controlli_e_copia_del_dataframe
+PASSED tests/unit/test_symptom_calculator.py::test_ut22_infer_group_conditions_feature_assente
+PASSED tests/unit/test_symptom_calculator.py::test_ut23_infer_group_conditions_divisione_alla_mediana
+PASSED tests/unit/test_symptom_calculator.py::test_ut24_infer_group_conditions_tassi_uguali
+PASSED tests/unit/test_symptom_calculator.py::test_ut25_infer_group_conditions_gruppo_vuoto_alla_mediana
+PASSED tests/unit/test_symptom_calculator.py::test_ut26_infer_group_conditions_categoriale_testuale_e_intera
+PASSED tests/unit/test_symptom_calculator.py::test_ut27_infer_group_conditions_gruppi_inesistenti
+PASSED tests/unit/test_symptom_calculator.py::test_ut28_sintomi_attributo_numerico
+PASSED tests/unit/test_symptom_calculator.py::test_ut29_sintomi_attributo_testuale
+PASSED tests/unit/test_symptom_calculator.py::test_ut30_sintomi_attributo_con_una_sola_categoria
+PASSED tests/unit/test_symptom_calculator.py::test_ut31_sintomi_categoria_con_apostrofo
+PASSED tests/unit/test_symptom_calculator.py::test_ut32_sintomi_target_sempre_zero
+PASSED tests/unit/test_symptom_calculator.py::test_ut33_mutual_information_target_numerico[CE16-30-valori]
+PASSED tests/unit/test_symptom_calculator.py::test_ut33_mutual_information_target_numerico[VL11-21-valori]
+PASSED tests/unit/test_symptom_calculator.py::test_ut33_mutual_information_target_numerico[VL11-20-valori]
+PASSED tests/unit/test_symptom_calculator.py::test_ut34_sintomi_attributo_numerico_con_un_nan
+PASSED tests/unit/test_symptom_calculator.py::test_ut35_sintomi_indipendenti_da_positive_label
+================= 88 passed, 23 warnings in 292.81s (0:04:52) ==================
+exit=0

@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/claude/run/fade/tests/run_seeded.py", line 39, in <module>
+    main()
+  File "/home/claude/run/fade/tests/run_seeded.py", line 35, in main
+    runpy.run_path(str(script), run_name="__main__")
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/tmp/enc/src/main.py", line 189, in <module>
+    print(f"\u2713 Sequential Feature Analysis completed.")
+  File "/usr/lib/python3.12/encodings/cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2713' in position 0: character maps to <undefined>

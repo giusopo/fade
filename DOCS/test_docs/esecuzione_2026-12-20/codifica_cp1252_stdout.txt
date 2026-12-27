@@ -1,0 +1,83 @@
+Enter the name of the CSV data set to be analyzed (placed in the data folder): Dataset successfully loaded from /tmp/enc/src/../data/mini_num.csv
+Loaded dataset with 60 rows and 3 columns
+After cleaning (dropped features + missing values): 60 rows and 3 columns
+
+Columns in the dataset:
+- age
+- grade
+- y
+
+Enter the name of the target attribute (outcome variable): Enter the positive label value for 'y' (e.g., 1 for binary classification): 
+================================================================================
+FAIRNESS ROBUSTNESS ANALYSIS FRAMEWORK
+Sequential Feature Analysis - All applicable operators applied to all features
+================================================================================
+
+Calculating baseline symptoms for 2 potential sensitive attributes...
+  - Processing baseline for feature: 'age'
+  - Processing baseline for feature: 'grade'
+
+Initiating mutation analysis on 2 features...
+Target attribute 'y' is excluded from mutations.
+
+============================================================
+Processing feature for mutation: 'age'
+============================================================
+Applicable operators for 'age': ['increment_decrement_feature', 'scale_values']
+
+  Applying increment_decrement_feature to 'age'...
+
+============================================================
+COMPARISON: Increment/Decrement Feature on feature 'age'
+============================================================
+Modified 12 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+    Error applying increment_decrement_feature to 'age': 'charmap' codec can't encode character '\u2192' in position 13: character maps to <undefined>
+
+  Applying scale_values to 'age'...
+
+============================================================
+COMPARISON: Scale Values on feature 'age'
+============================================================
+Modified 12 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+    Error applying scale_values to 'age': 'charmap' codec can't encode character '\u2192' in position 13: character maps to <undefined>
+
+============================================================
+Processing feature for mutation: 'grade'
+============================================================
+Applicable operators for 'grade': ['increment_decrement_feature', 'scale_values']
+
+  Applying increment_decrement_feature to 'grade'...
+
+============================================================
+COMPARISON: Increment/Decrement Feature on feature 'grade'
+============================================================
+Modified 12 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+    Error applying increment_decrement_feature to 'grade': 'charmap' codec can't encode character '\u2192' in position 12: character maps to <undefined>
+
+  Applying scale_values to 'grade'...
+
+============================================================
+COMPARISON: Scale Values on feature 'grade'
+============================================================
+Modified 12 rows out of 60 total rows
+============================================================
+
+PRE- AND POST-CHANGE COMPARISON:
+------------------------------------------------------------
+    Error applying scale_values to 'grade': 'charmap' codec can't encode character '\u2192' in position 12: character maps to <undefined>
+
+================================================================================
+ANALYSIS COMPLETE - SUMMARY
+================================================================================

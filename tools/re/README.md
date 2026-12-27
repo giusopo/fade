@@ -1,6 +1,6 @@
 # tools/re: reverse engineering della baseline
 
-Script usati per `docs/FADE_Reverse_Engineering_v1.1` (Appendice A).
+Script usati per `DOCS/FADE_Reverse_Engineering_v1.1` (Appendice A).
 Servono a rigenerare figure, metriche e code smell prima e dopo ogni CR, così da poterli confrontare.
 
 | File | Che cosa fa |
@@ -37,7 +37,7 @@ Lo script analizza la cartella `src/` del repository in cui si trova. Per le fig
 .\.venv\Scripts\python.exe -X utf8 tools/re/genera_diagrammi.py --out <cartella>
 ```
 
-Senza `--out` scrive in `docs/reverse_engineering/diagrammi/`. Il documento usa le figure della baseline: per ottenerle, copia gli script nel worktree ed eseguili lì.
+Senza `--out` scrive in `DOCS/reverse_engineering/diagrammi/`. Il documento usa le figure della baseline: per ottenerle, copia gli script nel worktree ed eseguili lì.
 
 ```powershell
 New-Item -ItemType Directory -Force ..\fade-baseline\tools\re | Out-Null

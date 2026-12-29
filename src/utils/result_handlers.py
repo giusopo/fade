@@ -3,7 +3,7 @@ import os
 from datetime import datetime
 
 
-def export_streamlined_results(results, file_path):
+def export_streamlined_results(results, file_path, results_dir=None):
     """Export results using the new streamlined symptom-based CSV format."""
     if not results:
         print("No results to export.")
@@ -50,9 +50,10 @@ def export_streamlined_results(results, file_path):
     if streamlined_results:
         streamlined_df = pd.DataFrame(streamlined_results)
         
-        # Determine results directory relative to this file
-        current_dir = os.path.dirname(os.path.abspath(__file__))
-        results_dir = os.path.join(current_dir, '..', '..', 'results')
+        if results_dir is None:
+            current_dir = os.path.dirname(os.path.abspath(__file__))
+            results_dir = os.path.join(current_dir, '..', '..', 'results')
+        os.makedirs(results_dir, exist_ok=True)
         
         results_filename = os.path.join(results_dir, f'results_{file_path.replace(".csv", "")}_{timestamp}.csv')
         streamlined_df.to_csv(results_filename, index=False)

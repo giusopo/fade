@@ -13,12 +13,13 @@ RESULTS_DIR = BASE_DIR / "results"
 
 ALPHA = 0.05
 
-def aggregate_results():
+def aggregate_results(results_dir=None):
     """Aggregates all CSV files starting with 'results_' in the results folder."""
-    print(f"Aggregating results from {RESULTS_DIR}...")
+    results_dir = Path(results_dir) if results_dir is not None else RESULTS_DIR
+    print(f"Aggregating results from {results_dir}...")
     
     # Find all results_*.csv files
-    csv_files = list(RESULTS_DIR.glob("results_*.csv"))
+    csv_files = list(results_dir.glob("results_*.csv"))
     
     if not csv_files:
         print("No 'results_*.csv' files found in results folder.")
@@ -30,23 +31,25 @@ def aggregate_results():
     combined_df = pd.concat([pd.read_csv(f) for f in csv_files], ignore_index=True)
     
     # Save the aggregated file
-    output_path = RESULTS_DIR / 'results.csv'
+    output_path = results_dir / 'results.csv'
     combined_df.to_csv(output_path, index=False)
     print(f"Aggregated results saved to: {output_path}")
     
     return combined_df
 
-def main():
+def main(results_dir=None):
+    results_dir = Path(results_dir) if results_dir is not None else RESULTS_DIR
+    results_dir.mkdir(parents=True, exist_ok=True)
     print("="*80)
     print("   FADE - NORMALIZED FRAGILITY ANALYSIS")
     print("="*80)
 
     # 1. Data Loading (with Dynamic Aggregation)
-    df = aggregate_results()
+    df = aggregate_results(results_dir)
     
     if df is None:
         # Attempt to load an existing results.csv if aggregation fails (no files found)
-        results_csv = RESULTS_DIR / 'results.csv'
+        results_csv = results_dir / 'results.csv'
         if results_csv.exists():
             print(f"Loading existing {results_csv}...")
             df = pd.read_csv(results_csv)
@@ -103,7 +106,7 @@ def main():
     print(top_fragile[['Dataset', 'Feature', 'Mutation', 'CFS_Score']].head(10).to_string(index=False))
 
     # Saving to RESULTS_DIR
-    analysis_output = RESULTS_DIR / 'fade_analysis.csv'
+    analysis_output = results_dir / 'fade_analysis.csv'
     final_df.to_csv(analysis_output, index=False)
     print(f"\n>>> Saved '{analysis_output}'")
 
@@ -161,7 +164,7 @@ def main():
     sym_df = sym_df.sort_values(by='p_adj')
 
     # Saving to RESULTS_DIR
-    symptom_output = RESULTS_DIR / 'symptom_sensitivity_results.csv'
+    symptom_output = results_dir / 'symptom_sensitivity_results.csv'
     sym_df.to_csv(symptom_output, index=False)
     print(f">>> Saved '{symptom_output}'")
     

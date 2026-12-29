@@ -14,6 +14,7 @@ def export_transformed_datasets(transformed_datasets, dataset_name, results_path
         dataset_name (str): Name of the original CSV file.
         results_path (str): Directory in which the feature directories are created.
     """
+    os.makedirs(results_path, exist_ok=True)
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
     feature_dirs = {}
     for transformed in transformed_datasets:

@@ -66,7 +66,7 @@ class FadePipeline:
         self.seed = int(seed) if seed is not None else random_seed()
         self.effective_seed = self.seed
 
-    def run(self, df, dataset_name, target_attribute, positive_label=1):
+    def run(self, df, dataset_name, target_attribute, positive_label=1, output_path=None):
         """
         Run the experiments, print the summary and export the results.
 
@@ -80,12 +80,14 @@ class FadePipeline:
             PipelineOutcome: The exported results and datasets.
         """
         outcome = self.run_experiments(df, dataset_name, target_attribute, positive_label)
+        results_path = output_path or RESULTS_PATH
+        os.makedirs(results_path, exist_ok=True)
         print(f"Using seed: {self.seed}")
         print_summary(len(outcome.features), len(outcome.transformed_datasets), len(outcome.results))
 
         if outcome.results:
-            export_streamlined_results(outcome.results, dataset_name)
-            export_transformed_datasets(outcome.transformed_datasets, dataset_name, RESULTS_PATH)
+            export_streamlined_results(outcome.results, dataset_name, results_dir=results_path)
+            export_transformed_datasets(outcome.transformed_datasets, dataset_name, results_path)
             print("\n✓ Analysis results exported to CSV.")
         else:
             print("\nNo results to export (analysis might have failed or found no applicable operations).")

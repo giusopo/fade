@@ -115,3 +115,91 @@ def test_ut73_output_path_creato_e_pipeline_esportata(cli, cli_config, monkeypat
     assert list(output.glob("results_*.csv"))
     assert list(output.glob("feature_*/*transformed*.csv"))
     assert list(output.glob("fade_config_*.json"))
+
+
+@pytest.mark.blackbox
+@pytest.mark.parametrize("content, message", [
+    ("{", "Invalid JSON configuration"),
+    ("[]", "Configuration root must be a JSON object"),
+])
+def test_ut74_caricamento_json_non_valido(cli_config, tmp_path, content, message):
+    """UT-74: malformed and non-object JSON files report clear errors."""
+    path = tmp_path / "config.json"
+    path.write_text(content, encoding="utf-8")
+    with pytest.raises(ValueError, match=message):
+        cli_config.load_json(path)
+    with pytest.raises(ValueError, match="Configuration file not found"):
+        cli_config.load_json(tmp_path / "missing.json")
+
+
+@pytest.mark.blackbox
+@pytest.mark.parametrize("values, message", [
+    ({"dataset": "x.csv", "target": "y", "extra": 1}, "Unknown configuration"),
+    ({"dataset": "x.csv", "target": "y", "positive_label": True}, "positive_label"),
+    ({"dataset": "x.csv", "target": "y", "seed": True}, "seed"),
+    ({"dataset": "x.csv", "target": "y", "operators": [1]}, "operators"),
+    ({"dataset": "x.csv", "target": "y", "operator_params": {"x": []}}, "operator_params"),
+])
+def test_ut75_validazione_json_campi_non_validi(cli_config, values, message):
+    """UT-75: every supported field rejects incompatible values."""
+    with pytest.raises(ValueError, match=message):
+        cli_config.resolve_config(values)
+
+
+@pytest.mark.blackbox
+def test_ut76_configurazione_incompleta_e_json_argument(cli, cli_config):
+    """UT-76: missing required fields and malformed operator JSON are rejected."""
+    with pytest.raises(ValueError, match="dataset.*target"):
+        cli_config.resolve_config({"dataset": "x.csv"})
+    with pytest.raises(Exception, match="invalid JSON object"):
+        cli._json_argument("{")
+    with pytest.raises(Exception, match="must be a JSON object"):
+        cli._json_argument("[]")
+
+
+@pytest.mark.blackbox
+def test_ut77_run_errori_target_operatori_sintomi(cli, cli_config, monkeypatch, tmp_path):
+    """UT-77: run validates target and explicit empty component selections."""
+    import pandas as pd
+
+    data = tmp_path / "data"
+    data.mkdir()
+    pd.DataFrame({"feature": [1, 2], "target": [0, 1]}).to_csv(data / "tiny.csv", index=False)
+    monkeypatch.setattr(cli, "DATA_PATH", data)
+    base = {"dataset": "tiny.csv", "target": "target", "positive_label": 1,
+            "seed": 0, "output": str(tmp_path / "out"), "operator_params": None,
+            "ignore_features": []}
+    with pytest.raises(ValueError, match="target attribute"):
+        cli._run(cli_config.resolve_config({**base, "target": "missing"}))
+    with pytest.raises(ValueError, match="mutation operator"):
+        cli._run(cli_config.resolve_config({**base, "operators": [], "symptoms": ["Gini Index"]}))
+    with pytest.raises(ValueError, match="symptom"):
+        cli._run(cli_config.resolve_config({**base, "operators": ["scale_values"], "symptoms": []}))
+
+
+@pytest.mark.blackbox
+def test_ut78_main_errori_analyze_e_interattivo(cli, monkeypatch, tmp_path):
+    """UT-78: analyze rejects invalid paths and no-subcommand delegates interactively."""
+    monkeypatch.setattr(cli, "_interactive", lambda: 23)
+    assert cli.main([]) == 23
+    with pytest.raises(SystemExit):
+        cli.main(["analyze", "--output", str(tmp_path / "missing")])
+    file_path = tmp_path / "not-a-directory"
+    file_path.write_text("x", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        cli.main(["analyze", "--output", str(file_path)])
+
+
+@pytest.mark.blackbox
+def test_ut79_export_risultati_vuoti_e_none(importa, tmp_path, capsys):
+    """UT-79: result export skips empty and non-computable symptoms safely."""
+    export = importa("utils.result_handlers").export_streamlined_results
+    assert export([], "tiny.csv", tmp_path) is None
+    result = {
+        "mutation_source_feature": "x", "dataset": "tiny.csv",
+        "mutation_source_feature_type": "numeric", "mutation_type": "scale_values",
+        "sensitive_attr_analyzed": "x", "pre_Gini Index": None,
+        "post_Gini Index": None,
+    }
+    assert export([result], "tiny.csv", tmp_path) is None
+    assert "No results to export" in capsys.readouterr().out

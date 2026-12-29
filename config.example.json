@@ -11,5 +11,5 @@
       "percentage": 30
     }
   },
-  "ignore_features": ["id"]
+  "ignore_features": ["fnlwgt", "education.num"]
 }

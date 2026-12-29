@@ -1,10 +1,11 @@
-"""Loading and validation of FADE command-line configuration."""
+"""Loading, validation and saving of the configuration of a FADE run."""
 
 from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from pathlib import Path
+from datetime import datetime
+from pathlib import Path, PureWindowsPath
 
 
 @dataclass(frozen=True)
@@ -53,6 +54,10 @@ def _validate(raw):
     for key in ("dataset", "target", "output"):
         if key in raw and (not isinstance(raw[key], str) or not raw[key].strip()):
             raise ValueError(f"'{key}' must be a non-empty string.")
+    # The name of the dataset is part of the names of the exported files.
+    # PureWindowsPath recognizes both separators on every system.
+    if "dataset" in raw and PureWindowsPath(raw["dataset"]).name != raw["dataset"]:
+        raise ValueError("'dataset' must be the name of a CSV file in data/, without its path.")
     if "positive_label" in raw and (not isinstance(raw["positive_label"], int)
                                     or isinstance(raw["positive_label"], bool)):
         raise ValueError("'positive_label' must be an integer.")
@@ -85,3 +90,28 @@ def resolve_config(file_values=None, cli_values=None):
         raise ValueError("'dataset' and 'target' are required (via CLI or configuration file).")
     _validate(values)
     return FadeConfig(**values)
+
+
+def save_effective_config(config, pipeline, ignored_features, output_path):
+    """Save the fully resolved run configuration without affecting CSV analysis."""
+    effective = {
+        "dataset": config.dataset,
+        "target": config.target,
+        "positive_label": config.positive_label,
+        "seed": pipeline.effective_seed,
+        "output": str(output_path.resolve()),
+        "operators": [operator.name for operator in pipeline.operators],
+        "symptoms": [symptom.name for symptom in pipeline.symptoms],
+        "operator_params": {
+            operator.name: dict(operator.params) for operator in pipeline.operators
+        },
+        "ignore_features": list(ignored_features or []),
+    }
+    dataset_stem = Path(config.dataset).stem
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    path = output_path / f"fade_config_{dataset_stem}_{timestamp}.json"
+    with path.open("w", encoding="utf-8") as config_file:
+        json.dump(effective, config_file, indent=2)
+        config_file.write("\n")
+    print(f"\n✓ Effective configuration saved: {path}")
+    return path

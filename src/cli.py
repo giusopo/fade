@@ -6,14 +6,14 @@ The interactive entry point remains available through ``src/main.py`` and when
 
 import argparse
 import json
-from datetime import datetime
 from pathlib import Path
 
-from cli_config import load_json, resolve_config
+from cli_config import load_json, resolve_config, save_effective_config
 from data.loader import load_dataset
 from data.preprocessor import DataPreprocessor
 from pipeline import FadePipeline
 from statistical_analysis.run_analysis_rq1 import main as run_statistical_analysis
+from utils.console_report import use_utf8_output
 
 DATA_PATH = Path(__file__).resolve().parent.parent / "data"
 
@@ -67,8 +67,7 @@ def _run(config):
         raise ValueError("Select at least one symptom.")
     pipeline = FadePipeline(config.operators, config.symptoms, config.operator_params, seed=config.seed)
     if config.ignore_features is None:
-        ignored_features = preprocessor.config.get(config.dataset, preprocessor.config.get("default", {})) \
-            .get("ignore_features", [])
+        ignored_features = preprocessor.configured_ignored_features(config.dataset)
     else:
         ignored_features = config.ignore_features
 
@@ -76,34 +75,11 @@ def _run(config):
     if not output_path.is_absolute() and config.output == "results":
         output_path = Path(__file__).resolve().parent.parent / "results"
     output_path.mkdir(parents=True, exist_ok=True)
-    pipeline.run(df, config.dataset, config.target, config.positive_label, output_path=output_path)
-    _save_effective_config(config, pipeline, ignored_features, output_path)
+    outcome = pipeline.run(df, config.dataset, config.target, config.positive_label, output_path=output_path)
+    if not outcome.results:
+        raise ValueError("No experiment was completed: no results were exported.")
+    save_effective_config(config, pipeline, ignored_features, output_path)
     return info
-
-
-def _save_effective_config(config, pipeline, ignored_features, output_path):
-    """Save the fully resolved run configuration without affecting CSV analysis."""
-    effective = {
-        "dataset": config.dataset,
-        "target": config.target,
-        "positive_label": config.positive_label,
-        "seed": pipeline.effective_seed,
-        "output": str(output_path.resolve()),
-        "operators": [operator.name for operator in pipeline.operators],
-        "symptoms": [symptom.name for symptom in pipeline.symptoms],
-        "operator_params": {
-            operator.name: dict(operator.params) for operator in pipeline.operators
-        },
-        "ignore_features": list(ignored_features or []),
-    }
-    dataset_stem = Path(config.dataset).stem
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-    path = output_path / f"fade_config_{dataset_stem}_{timestamp}.json"
-    with path.open("w", encoding="utf-8") as config_file:
-        json.dump(effective, config_file, indent=2)
-        config_file.write("\n")
-    print(f"\n✓ Effective configuration saved: {path}")
-    return path
 
 
 def _interactive():
@@ -112,6 +88,7 @@ def _interactive():
 
 
 def main(argv=None):
+    use_utf8_output()
     parser = _parser()
     args = parser.parse_args(argv)
     if args.command is None:
@@ -126,6 +103,8 @@ def main(argv=None):
                 raise FileNotFoundError(f"Results directory does not exist: {output_path}")
             if not output_path.is_dir():
                 raise ValueError(f"Results path is not a directory: {output_path}")
+            if not any(output_path.glob("results_*.csv")) and not (output_path / "results.csv").is_file():
+                raise FileNotFoundError(f"No results to analyze in: {output_path}")
             return run_statistical_analysis(output_path)
         file_values = load_json(args.config) if args.config else None
         cli_values = {key: getattr(args, key, None) for key in (

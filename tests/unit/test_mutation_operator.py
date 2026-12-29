@@ -1,4 +1,5 @@
-"""Casi degli operatori di mutazione (S2, src/mutation/): UT-36…UT-45 e UT-56…UT-59.
+"""Casi degli operatori di mutazione (S2, src/mutation/): UT-36…UT-45, UT-56…UT-59
+e UT-80…UT-81.
 
 Da UT-36 a UT-45 gli oracoli sono quelli della baseline (RE §6.3); da CR-01 gli
 operatori sono classi, create dal registry come fa la pipeline.
@@ -320,3 +321,43 @@ def test_ut59_apply_non_modifica_il_dataset(crea, dati_s2, wordnet_finto, nome):
     assert nuovo is not dati_s2
     pd.testing.assert_frame_equal(dati_s2, originale)
     pd.testing.assert_frame_equal(nuovo.drop(columns=colonna), originale.drop(columns=colonna))
+
+
+@pytest.mark.whitebox
+def test_ut80_select_rows_usa_il_generatore_di_apply(importa, dati_s2):
+    """UT-80, CR-02: un operatore scritto come nel README, che chiama
+    _select_rows senza passare un generatore, dipende solo da quello ricevuto
+    da apply. È la condizione perché il seed governi anche i nuovi operatori."""
+    base = importa("mutation.mutation_operator").NumericOperator
+
+    class ShiftValues(base):  # non registrato: il registry resta con 5 operatori
+        name = "shift_values"
+        default_params = {"percentage": 20, "amount": 1}
+
+        def _mutate(self, df, column):
+            rows = self._select_rows(df, self.params["percentage"])
+            df.loc[rows, column] += self.params["amount"]
+            return rows
+
+    def muta(seme):
+        return ShiftValues().apply(dati_s2, "f", np.random.default_rng(seme))["f"]
+
+    assert (muta(67) != dati_s2["f"]).sum() == 20
+    assert muta(67).equals(muta(67))
+    assert not muta(67).equals(muta(68))
+
+
+@pytest.mark.blackbox
+def test_ut81_apply_senza_generatore(crea, dati_s2):
+    """UT-81, CR-02: senza generatore apply ne deriva uno da numpy.random. Due
+    chiamate danno mutazioni diverse; fissando il seme globale si ripetono."""
+    operatore = crea("scale_values")
+
+    def due_mutazioni():
+        np.random.seed(67)
+        return [operatore.apply(dati_s2, "f")["f"] for _ in range(2)]
+
+    prima, seconda = due_mutazioni()
+    assert not prima.equals(seconda)
+    ripetute = due_mutazioni()
+    assert prima.equals(ripetute[0]) and seconda.equals(ripetute[1])

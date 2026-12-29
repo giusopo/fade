@@ -73,7 +73,7 @@ class DataPreprocessor:
                     col_info['sub_type'] = 'float'
                     
             # Identify categorical features
-            elif pd.api.types.is_categorical_dtype(df[col]) or df[col].dtype == 'object':
+            elif isinstance(df[col].dtype, pd.CategoricalDtype) or df[col].dtype == 'object':
                 col_info['type'] = 'categorical'
                 if df[col].nunique() == 2:
                     col_info['sub_type'] = 'binary'
@@ -90,6 +90,11 @@ class DataPreprocessor:
         self.feature_types = feature_types
         return feature_types
     
+    def configured_ignored_features(self, dataset_name: str) -> list:
+        """Features that dataset_config.json excludes for a dataset (or the default ones)."""
+        entry = self.config.get(dataset_name, self.config.get("default", {}))
+        return entry.get("ignore_features", [])
+
     def drop_ignored_features(self, df: pd.DataFrame, dataset_name: str = None,
                               ignored_features=None) -> pd.DataFrame:
         """
@@ -106,11 +111,7 @@ class DataPreprocessor:
             return df
             
         if ignored_features is None:
-            ignored_features = []
-            if dataset_name in self.config:
-                ignored_features = self.config[dataset_name].get("ignore_features", [])
-            else:
-                ignored_features = self.config.get("default", {}).get("ignore_features", [])
+            ignored_features = self.configured_ignored_features(dataset_name)
             
         # Only try to drop features that actually exist in the dataframe
         features_to_drop = [f for f in ignored_features if f in df.columns]

@@ -1,10 +1,12 @@
-"""Casi di unità di S6 DataPreprocessor (src/data/preprocessor.py): UT-04…UT-15.
+"""Casi di unità di S6 DataPreprocessor (src/data/preprocessor.py): UT-04…UT-15
+e UT-86.
 
 Rami di riferimento: da R04 a R19. Tutti i casi sono
 white-box: S6 non è descritto in RE §6.
 """
 
 import json
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -207,3 +209,14 @@ def test_ut15_clean_data_only(preprocessor):
 
     pd.testing.assert_frame_equal(pulito_2, df_altro)
     assert info_2 == {"features_ignored": 0, "missing_handled": 0, "categorical_encoded": 0}
+
+
+def test_ut86_identify_feature_types_senza_funzioni_deprecate(preprocessor):
+    """UT-86: il riconoscimento dei tipi non usa funzioni deprecate di pandas."""
+    df = pd.DataFrame({"c": pd.Categorical(["a", "b", "a"]), "o": ["x", "y", "z"], "n": [1, 2, 3]})
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        tipi = preprocessor.identify_feature_types(df)
+
+    assert [tipi[colonna]["type"] for colonna in df] == ["categorical", "categorical", "numeric"]

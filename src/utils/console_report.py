@@ -1,7 +1,21 @@
 """Console messages about the experiments and their results."""
+import sys
 
 REPORT_THRESHOLD = 0.01  # Smallest change of a symptom that is printed
 ALERT_THRESHOLD = 0.1    # Smallest change that is flagged as significant
+
+
+def use_utf8_output():
+    """
+    Write the console messages in UTF-8.
+
+    On Windows a redirected output uses the system encoding (e.g. cp1252),
+    which lacks some characters of the messages: printing them would raise
+    UnicodeEncodeError and lose the experiments.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8')
 
 
 def print_title(title):

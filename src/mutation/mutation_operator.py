@@ -8,6 +8,7 @@ from abc import abstractmethod
 
 import numpy as np
 
+from randomness import random_seed
 from registry import Component, Registry
 from utils.analysis_helpers import NUMERIC, get_column_type
 
@@ -54,6 +55,9 @@ class MutationOperator(Component):
         Args:
             df (pd.DataFrame): The dataset, which is not modified.
             column (str): The column to mutate.
+            rng (np.random.Generator | None): Source of all the randomness of the
+                mutation. The pipeline always supplies it; without it, a new one
+                is derived from ``numpy.random``.
 
         Returns:
             pd.DataFrame: A copy of the dataset with the mutated column.
@@ -65,12 +69,7 @@ class MutationOperator(Component):
             raise ValueError(f"The feature {column} does not exist in the DataFrame.")
         self._check_column(df[column])
         modified_df = df.copy()
-        # Direct component use remains compatible with callers that seed
-        # numpy.random themselves; the pipeline always supplies a Generator.
-        if rng is None:
-            legacy_seed = int(np.random.get_state()[1][0])
-            rng = np.random.default_rng(legacy_seed)
-        self._rng = rng
+        self._rng = np.random.default_rng(random_seed()) if rng is None else rng
         modified_rows = self._mutate(modified_df, column)
         self._show_comparison(df, modified_df, modified_rows, column)
         return modified_df
@@ -82,11 +81,14 @@ class MutationOperator(Component):
     def _check_column(self, series):
         """Raise ValueError if a column of a supported type still cannot be mutated."""
 
-    @staticmethod
-    def _select_rows(df, percentage, rng=None):
-        """Indices of a random sample of the rows, without repetitions."""
+    def _select_rows(self, df, percentage, rng=None):
+        """Indices of a random sample of the rows, without repetitions.
+
+        The sample comes from the generator received by ``apply``, unless the
+        operator passes another one.
+        """
         num_rows = int(len(df) * (percentage / 100.0))
-        rng = rng or np.random.default_rng()
+        rng = self._rng if rng is None else rng
         return rng.choice(df.index.to_numpy(), num_rows, replace=False)
 
     def _validate_params(self):

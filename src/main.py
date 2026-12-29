@@ -1,14 +1,19 @@
 import os
+from pathlib import Path
 
+from cli_config import FadeConfig, save_effective_config
 from data.loader import load_dataset
 from data.preprocessor import DataPreprocessor
-from pipeline import FadePipeline
+from pipeline import RESULTS_PATH, FadePipeline
+from utils.console_report import use_utf8_output
 
 DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
 
 
 def main():
     """Ask for dataset, target and positive label, then run the pipeline on the cleaned dataset."""
+    use_utf8_output()
+
     # All the registered operators and symptoms, with the default parameters
     pipeline = FadePipeline()
     preprocessor = DataPreprocessor()
@@ -47,7 +52,11 @@ def main():
         positive_label = 1  # Default value
 
     # --- 3. Run the Experiments and Export the Results ---
-    pipeline.run(df_cleaned, dataset_name, target_attribute, positive_label)
+    outcome = pipeline.run(df_cleaned, dataset_name, target_attribute, positive_label)
+    if outcome.results:
+        config = FadeConfig(dataset_name, target_attribute, positive_label)
+        save_effective_config(config, pipeline, preprocessor.configured_ignored_features(dataset_name),
+                              Path(RESULTS_PATH))
 
 
 if __name__ == '__main__':

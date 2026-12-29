@@ -1,4 +1,4 @@
-"""Unit cases UT-68…UT-73 for the CR-02 command line and seed handling."""
+"""Unit cases UT-68…UT-79 and UT-82…UT-85 for the CR-02 command line and seed handling."""
 
 import json
 from pathlib import Path
@@ -78,13 +78,13 @@ def test_ut71_generator_deterministico_e_indipendente(importa):
 
 
 @pytest.mark.blackbox
-def test_ut72_configurazione_effettiva_completa(cli, importa, tmp_path):
+def test_ut72_configurazione_effettiva_completa(cli_config, importa, tmp_path):
     """UT-72: the saved configuration contains effective defaults and seed."""
     pipeline_module = importa("pipeline")
     pipeline = pipeline_module.FadePipeline(
         operators=["scale_values"], symptoms=["Gini Index"], seed=0)
     config = SimpleNamespace(dataset="mini.csv", target="y", positive_label=1)
-    path = cli._save_effective_config(config, pipeline, ["id"], tmp_path)
+    path = cli_config.save_effective_config(config, pipeline, ["id"], tmp_path)
     saved = json.loads(path.read_text(encoding="utf-8"))
     assert saved["seed"] == 0
     assert saved["operators"] == ["scale_values"]
@@ -203,3 +203,58 @@ def test_ut79_export_risultati_vuoti_e_none(importa, tmp_path, capsys):
     }
     assert export([result], "tiny.csv", tmp_path) is None
     assert "No results to export" in capsys.readouterr().out
+
+
+@pytest.mark.blackbox
+def test_ut82_nessun_esperimento_o_risultato_e_un_errore(cli, monkeypatch, tmp_path, capsys):
+    """UT-82: run and analyze exit with an error when they produce nothing."""
+    import pandas as pd
+
+    data, output = tmp_path / "data", tmp_path / "out"
+    data.mkdir()
+    pd.DataFrame({"feature": range(10), "target": [0, 1] * 5}).to_csv(data / "tiny.csv", index=False)
+    monkeypatch.setattr(cli, "DATA_PATH", data)
+
+    # category_flip does not support the only feature, which is numeric.
+    with pytest.raises(SystemExit) as run:
+        cli.main(["run", "--dataset", "tiny.csv", "--target", "target", "--seed", "0",
+                  "--operators", "category_flip", "--output", str(output)])
+    assert run.value.code == 2
+    assert "No experiment was completed" in capsys.readouterr().err
+    assert not list(output.iterdir())
+
+    with pytest.raises(SystemExit) as analyze:
+        cli.main(["analyze", "--output", str(output)])
+    assert analyze.value.code == 2
+    assert "No results to analyze" in capsys.readouterr().err
+
+
+@pytest.mark.blackbox
+@pytest.mark.parametrize("dataset", ["sub/tiny.csv", "sub\\tiny.csv", "/tmp/tiny.csv", "C:\\data\\tiny.csv"])
+def test_ut83_dataset_con_percorso(cli_config, dataset):
+    """UT-83: a path is rejected before the experiments, not at the export."""
+    with pytest.raises(ValueError, match="without its path"):
+        cli_config.resolve_config({"dataset": dataset, "target": "y"})
+
+
+@pytest.mark.whitebox
+def test_ut84_pyproject_moduli_e_versione_di_python():
+    """UT-84: the package declares every top-level module of src/ and the
+    Python version of requirements-lock.txt."""
+    import tomllib
+
+    root = Path(__file__).resolve().parents[2]
+    pyproject = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    modules = sorted(path.stem for path in (root / "src").glob("*.py"))
+    assert sorted(pyproject["tool"]["setuptools"]["py-modules"]) == modules
+    assert pyproject["project"]["requires-python"] == ">=3.12"
+
+
+@pytest.mark.blackbox
+def test_ut85_configurazione_di_esempio(cli_config):
+    """UT-85: the example is valid and ignores the features that
+    dataset_config.json excludes for its dataset."""
+    root = Path(__file__).resolve().parents[2]
+    config = cli_config.resolve_config(cli_config.load_json(root / "config.example.json"))
+    defaults = json.loads((root / "src" / "config" / "dataset_config.json").read_text(encoding="utf-8"))
+    assert config.ignore_features == defaults[config.dataset]["ignore_features"]

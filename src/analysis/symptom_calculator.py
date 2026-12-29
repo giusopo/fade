@@ -8,7 +8,8 @@ class SymptomCalculator:
     Computes the bias symptoms of the features of a dataset.
     """
 
-    def __init__(self, df: pd.DataFrame, target_attribute: str, positive_label: int = 1, symptoms=None):
+    def __init__(self, df: pd.DataFrame, target_attribute: str, positive_label: int = 1,
+                 symptoms=None, rng_factory=None):
         """
         Args:
             df: The dataset; the calculator works on a copy.
@@ -27,6 +28,7 @@ class SymptomCalculator:
         self.target_attribute = target_attribute
         self.positive_label = positive_label
         self.symptoms = symptom_registry.create() if symptoms is None else symptoms
+        self.rng_factory = rng_factory
 
     def infer_group_conditions(self, feature_name: str) -> tuple[str, str]:
         """
@@ -116,7 +118,8 @@ class SymptomCalculator:
             The value of each symptom by name; None for the symptoms that are
             not applicable to the feature or cannot be computed.
         """
+        rng = self.rng_factory(feature_name) if self.rng_factory else None
         context = SymptomContext(self.df[feature_name], self.df[self.target_attribute], self.positive_label,
-                                 lambda: self._calculate_group_rates(feature_name))
+                                 lambda: self._calculate_group_rates(feature_name), rng=rng)
         return {symptom.name: symptom.compute(context) if symptom.is_applicable(context) else None
                 for symptom in self.symptoms}

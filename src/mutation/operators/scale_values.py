@@ -1,5 +1,3 @@
-import random
-
 import pandas as pd
 
 from mutation.mutation_operator import NumericOperator, operator_registry
@@ -27,10 +25,10 @@ class ScaleValues(NumericOperator):
         self._check_number('max_factor', minimum=self.params['min_factor'])
 
     def _mutate(self, df, column):
-        rows_to_modify = self._select_rows(df, self.params['percentage'])
+        rows_to_modify = self._select_rows(df, self.params['percentage'], self._rng)
 
         for idx in rows_to_modify:
-            scale_factor = random.uniform(self.params['min_factor'], self.params['max_factor'])
+            scale_factor = self._rng.uniform(self.params['min_factor'], self.params['max_factor'])
             scaled_value = df.loc[idx, column] * scale_factor
             if pd.api.types.is_integer_dtype(df[column]):
                 df.loc[idx, column] = int(round(scaled_value))

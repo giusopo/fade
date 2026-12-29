@@ -29,13 +29,13 @@ class IncrementDecrementFeature(NumericOperator):
         feature_range = df[column].max() - df[column].min()
         max_variation = (self.params['range_percentage'] / 100.0) * feature_range
 
-        rows_to_modify = self._select_rows(df, self.params['percentage'])
+        rows_to_modify = self._select_rows(df, self.params['percentage'], self._rng)
 
         # Work on floats, then go back to the original dtype
         original_dtype = df[column].dtype
         df[column] = df[column].astype(float)
         for idx in rows_to_modify:
-            df.loc[idx, column] += np.random.uniform(-max_variation, max_variation)
+            df.loc[idx, column] += self._rng.uniform(-max_variation, max_variation)
         df[column] = df[column].astype(original_dtype)
 
         return rows_to_modify

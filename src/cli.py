@@ -31,7 +31,7 @@ def _add_common_options(parser, include_dataset=False):
         parser.add_argument("--dataset", help="CSV file name in data/")
         parser.add_argument("--target", help="target column")
         parser.add_argument("--positive-label", type=int, dest="positive_label", help="positive target label")
-        parser.add_argument("--seed", type=int, help="random seed (propagation is phase 2B)")
+        parser.add_argument("--seed", type=int, help="random seed; omitted means generate one")
         parser.add_argument("--output", help="results directory (custom paths are phase 2C)")
         parser.add_argument("--operators", nargs="*", help="operator names")
         parser.add_argument("--symptoms", nargs="*", help="symptom names")
@@ -53,7 +53,6 @@ def _json_argument(value):
 def _run(config):
     if config.output != "results":
         raise NotImplementedError("custom output directories are scheduled for CR-02 phase 2C")
-    print("Warning: seed propagation is scheduled for CR-02 phase 2B; the seed is validated but not applied yet.")
     dataset_path = DATA_PATH / config.dataset
     df_raw = load_dataset(str(dataset_path))
     preprocessor = DataPreprocessor()
@@ -65,7 +64,7 @@ def _run(config):
         raise ValueError("Select at least one mutation operator.")
     if config.symptoms == []:
         raise ValueError("Select at least one symptom.")
-    pipeline = FadePipeline(config.operators, config.symptoms, config.operator_params)
+    pipeline = FadePipeline(config.operators, config.symptoms, config.operator_params, seed=config.seed)
     pipeline.run(df, config.dataset, config.target, config.positive_label)
     return info
 

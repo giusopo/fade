@@ -26,7 +26,7 @@ class SymptomContext:
         positive_label (int): The label entered by the user as positive outcome.
     """
 
-    def __init__(self, feature, target, positive_label=1, compute_group_rates=lambda: None):
+    def __init__(self, feature, target, positive_label=1, compute_group_rates=lambda: None, rng=None):
         """
         Args:
             compute_group_rates (Callable[[], GroupRates | None]): Infers the
@@ -37,6 +37,7 @@ class SymptomContext:
         self.target = target
         self.positive_label = positive_label
         self._compute_group_rates = compute_group_rates
+        self.rng = rng
 
     @cached_property
     def is_numeric(self):

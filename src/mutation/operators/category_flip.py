@@ -1,4 +1,4 @@
-import random
+import numpy as np
 
 from mutation.mutation_operator import MutationOperator, operator_registry
 from utils.analysis_helpers import CATEGORICAL
@@ -40,12 +40,13 @@ class CategoryFlip(MutationOperator):
 
             # Randomly select the instances to flip
             num_to_flip = max(1, int(len(category_indices) * (self.params['percentage'] / 100.0)))
-            indices_to_flip = random.sample(category_indices, min(num_to_flip, len(category_indices)))
+            indices_to_flip = self._rng.choice(
+                np.asarray(category_indices), min(num_to_flip, len(category_indices)), replace=False).tolist()
             modified_rows.extend(indices_to_flip)
 
             # Move them to random other categories
             other_categories = [cat for cat in unique_categories if cat != category]
             for idx in indices_to_flip:
-                df.loc[idx, column] = random.choice(other_categories)
+                df.loc[idx, column] = self._rng.choice(other_categories)
 
         return modified_rows

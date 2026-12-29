@@ -1,5 +1,8 @@
 """FADE's experiment pipeline: mutates each feature and measures the effect on the bias symptoms."""
+
+from __future__ import annotations
 import os
+import numbers
 from dataclasses import dataclass, field
 
 from analysis.symptom import symptom_registry
@@ -9,6 +12,7 @@ from utils.analysis_helpers import get_column_type
 from utils.console_report import print_closing_message, print_summary, print_symptom_changes, print_title
 from utils.dataset_export import export_transformed_datasets
 from utils.result_handlers import export_streamlined_results
+from randomness import generator, random_seed
 
 RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'results')
 
@@ -28,6 +32,7 @@ class PipelineOutcome:
     features: list
     results: list = field(default_factory=list)
     transformed_datasets: list = field(default_factory=list)
+    seed: int | None = None
 
 
 class FadePipeline:
@@ -39,7 +44,7 @@ class FadePipeline:
     know them by name.
     """
 
-    def __init__(self, operators=None, symptoms=None, operator_params=None):
+    def __init__(self, operators=None, symptoms=None, operator_params=None, seed=None):
         """
         Args:
             operators (Iterable[str] | None): Names of the mutation operators to
@@ -55,6 +60,11 @@ class FadePipeline:
         """
         self.operators = operator_registry.create(operators, operator_params)
         self.symptoms = symptom_registry.create(symptoms)
+        if seed is not None and (not isinstance(seed, numbers.Integral)
+                                 or isinstance(seed, bool) or seed < 0):
+            raise ValueError("seed must be a non-negative integer")
+        self.seed = int(seed) if seed is not None else random_seed()
+        self.effective_seed = self.seed
 
     def run(self, df, dataset_name, target_attribute, positive_label=1):
         """
@@ -70,6 +80,7 @@ class FadePipeline:
             PipelineOutcome: The exported results and datasets.
         """
         outcome = self.run_experiments(df, dataset_name, target_attribute, positive_label)
+        print(f"Using seed: {self.seed}")
         print_summary(len(outcome.features), len(outcome.transformed_datasets), len(outcome.results))
 
         if outcome.results:
@@ -97,12 +108,14 @@ class FadePipeline:
 
         # Every feature is mutated and is also analyzed as potential sensitive attribute
         features = [col for col in df.columns if col != target_attribute]
-        outcome = PipelineOutcome(features)
+        outcome = PipelineOutcome(features, seed=self.seed)
 
-        def calculator_for(dataset):
-            return SymptomCalculator(dataset, target_attribute, positive_label, self.symptoms)
+        def calculator_for(dataset, scope):
+            return SymptomCalculator(
+                dataset, target_attribute, positive_label, self.symptoms,
+                rng_factory=lambda feature: generator(self.seed, *scope, feature))
 
-        baseline_symptoms = self._calculate_baseline(calculator_for(df), features)
+        baseline_symptoms = self._calculate_baseline(calculator_for(df, ("baseline",)), features)
 
         print(f"\nInitiating mutation analysis on {len(features)} features...")
         print(f"Target attribute '{target_attribute}' is excluded from mutations.")
@@ -137,7 +150,7 @@ class FadePipeline:
 
     def _run_experiment(self, df, dataset_name, feature, operator, calculator_for, baseline_symptoms, outcome):
         """Mutate a feature with an operator and add the symptoms of all the features to the outcome."""
-        df_mutated = operator.apply(df, feature)
+        df_mutated = operator.apply(df, feature, generator(self.seed, "operator", feature, operator.name))
         print(f"    Mutation '{operator.name}' applied successfully to '{feature}'.")
         outcome.transformed_datasets.append({
             'column': feature,
@@ -145,7 +158,7 @@ class FadePipeline:
             'data': df_mutated
         })
 
-        calculator = calculator_for(df_mutated)
+        calculator = calculator_for(df_mutated, ("post", feature, operator.name))
         print(f"\n  Analyzing impact on {len(outcome.features)} potential sensitive attributes:")
         for sensitive_feature in outcome.features:
             pre_symptoms = baseline_symptoms[sensitive_feature]

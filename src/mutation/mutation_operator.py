@@ -47,7 +47,7 @@ class MutationOperator(Component):
         """Whether the operator applies to the type of this column."""
         return get_column_type(series) in self.column_types
 
-    def apply(self, df, column):
+    def apply(self, df, column, rng=None):
         """
         Mutate a column.
 
@@ -65,6 +65,12 @@ class MutationOperator(Component):
             raise ValueError(f"The feature {column} does not exist in the DataFrame.")
         self._check_column(df[column])
         modified_df = df.copy()
+        # Direct component use remains compatible with callers that seed
+        # numpy.random themselves; the pipeline always supplies a Generator.
+        if rng is None:
+            legacy_seed = int(np.random.get_state()[1][0])
+            rng = np.random.default_rng(legacy_seed)
+        self._rng = rng
         modified_rows = self._mutate(modified_df, column)
         self._show_comparison(df, modified_df, modified_rows, column)
         return modified_df
@@ -77,10 +83,11 @@ class MutationOperator(Component):
         """Raise ValueError if a column of a supported type still cannot be mutated."""
 
     @staticmethod
-    def _select_rows(df, percentage):
+    def _select_rows(df, percentage, rng=None):
         """Indices of a random sample of the rows, without repetitions."""
         num_rows = int(len(df) * (percentage / 100.0))
-        return np.random.choice(df.index, num_rows, replace=False)
+        rng = rng or np.random.default_rng()
+        return rng.choice(df.index.to_numpy(), num_rows, replace=False)
 
     def _validate_params(self):
         """Raise ValueError if a parameter is not valid. Operators with parameters override it."""

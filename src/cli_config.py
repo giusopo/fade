@@ -12,7 +12,7 @@ class FadeConfig:
     dataset: str
     target: str
     positive_label: int = 1
-    seed: int = 67
+    seed: int | None = None
     output: str = "results"
     operators: list | None = None
     symptoms: list | None = None
@@ -22,7 +22,7 @@ class FadeConfig:
 
 DEFAULTS = {
     "positive_label": 1,
-    "seed": 67,
+    "seed": None,
     "output": "results",
     "operators": None,
     "symptoms": None,
@@ -56,8 +56,9 @@ def _validate(raw):
     if "positive_label" in raw and (not isinstance(raw["positive_label"], int)
                                     or isinstance(raw["positive_label"], bool)):
         raise ValueError("'positive_label' must be an integer.")
-    if "seed" in raw and (not isinstance(raw["seed"], int)
-                          or isinstance(raw["seed"], bool) or raw["seed"] < 0):
+    if ("seed" in raw and raw["seed"] is not None
+            and (not isinstance(raw["seed"], int)
+                 or isinstance(raw["seed"], bool) or raw["seed"] < 0)):
         raise ValueError("'seed' must be a non-negative integer.")
     for key in ("operators", "symptoms", "ignore_features"):
         if key in raw and raw[key] is not None:

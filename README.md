@@ -204,10 +204,14 @@ The JSON format is:
 }
 ```
 
-After a run, FADE saves a `fade_config_<dataset>_<timestamp>.json` file in the
+After a run, interactive or not, FADE saves a `fade_config_<dataset>_<timestamp>.json` file in the
 output directory. It contains the effective seed, selected registry
 components, resolved operator defaults and ignored features, and can be passed
 back to `fade run --config` to reproduce the experiment.
+
+`--dataset` is the name of a CSV file in `data/`, without its path. `fade run`
+and `fade analyze` exit with code 2 and an error message when the configuration
+is not valid or when they produce no results.
 
 ### Testing
 
@@ -281,8 +285,8 @@ FADE applies a set of mutation operators to each non-target feature and evaluate
   - Removes rows with missing values (`?` treated as missing).
   - Drops configured ignored features.
 - `src/main.py`: Interactive entry point. Asks for dataset, target and positive label, cleans the dataset and runs the pipeline.
-- `src/cli.py`: Non-interactive `fade run` and `fade analyze` commands, output resolution and effective-configuration saving.
-- `src/cli_config.py`: JSON loading, validation and CLI > JSON > default precedence.
+- `src/cli.py`: Non-interactive `fade run` and `fade analyze` commands and output resolution.
+- `src/cli_config.py`: JSON loading, validation, CLI > JSON > default precedence and saving of the effective configuration.
 - `src/pipeline.py`: `FadePipeline` mutates each feature, compares the symptoms before and after each mutation and exports the results. It gets operators and symptoms from the registries and does not know them by name.
 - `src/randomness.py`: Stable seed derivation and independent NumPy generators for experiment scopes.
 - `src/registry.py`: `Registry` lists the components of one kind by name. It finds them by importing all the modules of their package and creates the selected ones with their parameters.
@@ -319,7 +323,7 @@ Top-level directories:
   - Streamlined baseline results per dataset (`results_adult.csv`, `results_bank.csv`, `results_compas.csv`, `results_diabetic.csv`) and aggregated `results.csv`.
   - Fragility rankings (`fade_analysis.csv`) and symptom sensitivity statistics (`symptom_sensitivity_results.csv`).
   - Feature-specific folders (`feature_<feature>_<timestamp>/`) containing transformed CSV datasets.
-  - Effective run configurations (`fade_config_<dataset>_<timestamp>.json`) created by `fade run`.
+  - Effective run configurations (`fade_config_<dataset>_<timestamp>.json`) created by `fade run` and `src/main.py`.
   - `dataset-RQ2/`: Transformed datasets curated for downstream model fairness evaluation across all benchmark datasets.
 - `config.example.json`: Example for `fade run --config`.
 - `tests/`: Automated test suite (unit, integration, system and regression tests, synthetic datasets and reference outputs); see [Testing](#testing).
@@ -429,6 +433,8 @@ class Maximum(NumericSymptom):       # Symptom: all features; GroupSymptom: feat
 ```
 
 - Registering a name that already exists raises a `ValueError`.
+- An operator takes its randomness from `self._rng`, so that the seed governs it;
+  `_select_rows` already does.
 - New components run after the existing ones, sorted by name. The `order`
   attribute sets a different position; it matters because all the components
   share the random generators.
@@ -504,7 +510,7 @@ Outputs are organized under `results/`:
 - Console “SIGNIFICANT CHANGE” uses a heuristic (`|Δ| > 0.1`); statistical significance relies on tests (p-values).
 - Symptom calculations are dataset-level (no model predictions required).
 - Mutation parameters are configurable from Python code (see [Configuration](#configuration)) but have sensible defaults aligned with dataset realism.
-- Reproducible runs require the same dataset, effective configuration, seed and compatible dependency versions. The locked test environment is CPython 3.12; the compatibility of the CR-02 APIs was also checked on Python 3.9, but cross-version numerical identity is not guaranteed.
+- Reproducible runs require the same dataset, effective configuration, seed and compatible dependency versions. FADE requires Python 3.12; the reference results were generated with the versions of `requirements-lock.txt`, and other versions can change the Mutual Information.
 - `replace_synonyms` requires the NLTK WordNet corpus. Download it once with `python -c "import nltk; nltk.download('wordnet')"` before running experiments that use that operator.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>

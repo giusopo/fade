@@ -90,7 +90,8 @@ class DataPreprocessor:
         self.feature_types = feature_types
         return feature_types
     
-    def drop_ignored_features(self, df: pd.DataFrame, dataset_name: str = None) -> pd.DataFrame:
+    def drop_ignored_features(self, df: pd.DataFrame, dataset_name: str = None,
+                              ignored_features=None) -> pd.DataFrame:
         """
         Drop features specified in the configuration for the given dataset.
         
@@ -101,14 +102,15 @@ class DataPreprocessor:
         Returns:
             DataFrame with ignored features removed
         """
-        if dataset_name is None:
+        if dataset_name is None and ignored_features is None:
             return df
             
-        ignored_features = []
-        if dataset_name in self.config:
-            ignored_features = self.config[dataset_name].get("ignore_features", [])
-        else:
-            ignored_features = self.config.get("default", {}).get("ignore_features", [])
+        if ignored_features is None:
+            ignored_features = []
+            if dataset_name in self.config:
+                ignored_features = self.config[dataset_name].get("ignore_features", [])
+            else:
+                ignored_features = self.config.get("default", {}).get("ignore_features", [])
             
         # Only try to drop features that actually exist in the dataframe
         features_to_drop = [f for f in ignored_features if f in df.columns]
@@ -167,7 +169,8 @@ class DataPreprocessor:
         
         return df_cleaned
     
-    def clean_data_only(self, df: pd.DataFrame, dataset_name: str = None):
+    def clean_data_only(self, df: pd.DataFrame, dataset_name: str = None,
+                        ignored_features=None):
         """
         Apply feature exclusion and missing value removal without one-hot encoding.
         
@@ -191,7 +194,7 @@ class DataPreprocessor:
         df_cleaned = df.copy()
         
         # 1. Drop features
-        df_cleaned = self.drop_ignored_features(df_cleaned, dataset_name)
+        df_cleaned = self.drop_ignored_features(df_cleaned, dataset_name, ignored_features)
         
         # 2. Identify feature types on the remaining data
         self.identify_feature_types(df_cleaned)

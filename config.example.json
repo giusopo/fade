@@ -1,0 +1,15 @@
+{
+  "dataset": "adult.csv",
+  "target": "income",
+  "positive_label": 1,
+  "seed": 67,
+  "output": "results",
+  "operators": ["scale_values", "add_noise"],
+  "symptoms": ["Gini Index"],
+  "operator_params": {
+    "scale_values": {
+      "percentage": 30
+    }
+  },
+  "ignore_features": ["id"]
+}

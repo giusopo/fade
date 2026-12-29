@@ -26,6 +26,7 @@
         <li><a href="#prerequisites">Prerequisites</a></li>
         <li><a href="#installation">Installation</a></li>
         <li><a href="#configuration">Configuration</a></li>
+        <li><a href="#command-line-interface">Command-line interface</a></li>
         <li><a href="#testing">Testing</a></li>
       </ul>
     </li>
@@ -74,7 +75,8 @@ To get a local copy up and running, follow these simple steps.
 
 ### Prerequisites
 
-Use Python 3.12. The Windows setup below uses the Python launcher (`py`).
+Use Python 3.12 for the locked environment. The Windows setup below uses the
+Python launcher (`py`).
 
 - Place your CSV dataset in `data/` (e.g., `data/adult.csv`).
 - Ensure the target/outcome column is present (binary or numeric).
@@ -89,8 +91,24 @@ Use Python 3.12. The Windows setup below uses the Python launcher (`py`).
    py -3.12 -m venv .venv
    .\.venv\Scripts\python.exe -m pip install --upgrade pip
    .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+   .\.venv\Scripts\python.exe -m pip install -e .
    .\.venv\Scripts\python.exe -m pip check
    ```
+
+   On macOS/Linux, use the equivalent commands:
+
+   ```bash
+   python3.12 -m venv .venv
+   .venv/bin/python -m pip install --upgrade pip
+   .venv/bin/python -m pip install -r requirements-lock.txt
+   .venv/bin/python -m pip install -e .
+   .venv/bin/python -m pip check
+   ```
+
+   The editable installation registers the `fade` command in `.venv`; invoke
+   it after activating the environment or use the environment's executable
+   directly (`.venv/Scripts/fade.exe` on Windows, `.venv/bin/fade` on
+   macOS/Linux).
 
    `requirements-lock.txt` records the verified environment; `requirements.txt`
    lists the direct dependencies and compatible version ranges. FADE's current
@@ -129,8 +147,9 @@ Example:
 ```
 
 `src/main.py` applies all the mutation operators with their default parameters
-and computes all the symptoms. To choose a subset of them, or to change the
-[parameters of the operators](#mutation-operators), create the pipeline from
+and computes all the symptoms. The CLI and JSON configuration can choose a
+subset of them, set ignored features and change the [parameters of the
+operators](#mutation-operators). The pipeline can also still be created from
 Python code. For example, from the `src/` folder:
 
 ```python
@@ -151,6 +170,44 @@ pipeline.run(df, "adult.csv", target_attribute="income", positive_label=1)
 An unknown name or an invalid parameter raises a `ValueError` before any
 experiment runs. Operators and symptoms always run in the same order, whatever
 the order of the lists.
+
+### Command-line interface
+
+The editable installation provides the `fade` command. The existing
+interactive entry point remains available through `src/main.py`.
+
+```bash
+fade run --dataset adult.csv --target income --positive-label 1 --seed 67 \
+  --output results --operators scale_values add_noise --symptoms "Gini Index"
+fade run --config config.example.json
+fade analyze --output results
+```
+
+The `run` options can be supplied directly, through a JSON file, or both. The
+precedence is CLI arguments, JSON values, then application defaults. A relative
+or absolute `--output` directory is created when needed. If omitted, the
+existing project `results/` directory is used.
+
+The JSON format is:
+
+```json
+{
+  "dataset": "adult.csv",
+  "target": "income",
+  "positive_label": 1,
+  "seed": 67,
+  "output": "results",
+  "operators": ["scale_values", "add_noise"],
+  "symptoms": ["Gini Index"],
+  "operator_params": {"scale_values": {"percentage": 30}},
+  "ignore_features": ["fnlwgt", "education.num"]
+}
+```
+
+After a run, FADE saves a `fade_config_<dataset>_<timestamp>.json` file in the
+output directory. It contains the effective seed, selected registry
+components, resolved operator defaults and ignored features, and can be passed
+back to `fade run --config` to reproduce the experiment.
 
 ### Testing
 
@@ -182,8 +239,9 @@ on Windows, Linux and macOS with Python 3.12 and the library versions of
 
 The tests never modify FADE's code or the repository: each test works on a
 temporary copy of `src/`, `data/` and `results/`. The system tests run
-`src/main.py` and `run_analysis_rq1.py` through `tests/run_seeded.py`, which
-seeds `random` and `numpy.random` with 67 so that each run can be repeated.
+`src/main.py`, the CLI and `run_analysis_rq1.py` through the test harness. The
+effective seed is 67 for regression runs, and the pipeline derives independent
+NumPy generators for each experiment.
 
 | Folder | Content |
 |---|---|
@@ -223,7 +281,10 @@ FADE applies a set of mutation operators to each non-target feature and evaluate
   - Removes rows with missing values (`?` treated as missing).
   - Drops configured ignored features.
 - `src/main.py`: Interactive entry point. Asks for dataset, target and positive label, cleans the dataset and runs the pipeline.
+- `src/cli.py`: Non-interactive `fade run` and `fade analyze` commands, output resolution and effective-configuration saving.
+- `src/cli_config.py`: JSON loading, validation and CLI > JSON > default precedence.
 - `src/pipeline.py`: `FadePipeline` mutates each feature, compares the symptoms before and after each mutation and exports the results. It gets operators and symptoms from the registries and does not know them by name.
+- `src/randomness.py`: Stable seed derivation and independent NumPy generators for experiment scopes.
 - `src/registry.py`: `Registry` lists the components of one kind by name. It finds them by importing all the modules of their package and creates the selected ones with their parameters.
 - `src/mutation/mutation_operator.py`: `MutationOperator`, the interface of the mutation operators, and their registry.
 - `src/mutation/operators/`: The mutation operators, one class per file:
@@ -257,8 +318,10 @@ Top-level directories:
 - `results/`: Outputs produced by `src/main.py` and the statistical analysis pipeline:
   - Streamlined baseline results per dataset (`results_adult.csv`, `results_bank.csv`, `results_compas.csv`, `results_diabetic.csv`) and aggregated `results.csv`.
   - Fragility rankings (`fade_analysis.csv`) and symptom sensitivity statistics (`symptom_sensitivity_results.csv`).
-  - Hierarchical feature mutation folders per dataset (`adult/`, `bank/`, `compas/`, `diabetic/`) containing transformed CSV datasets.
+  - Feature-specific folders (`feature_<feature>_<timestamp>/`) containing transformed CSV datasets.
+  - Effective run configurations (`fade_config_<dataset>_<timestamp>.json`) created by `fade run`.
   - `dataset-RQ2/`: Transformed datasets curated for downstream model fairness evaluation across all benchmark datasets.
+- `config.example.json`: Example for `fade run --config`.
 - `tests/`: Automated test suite (unit, integration, system and regression tests, synthetic datasets and reference outputs); see [Testing](#testing).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -266,7 +329,7 @@ Top-level directories:
 ## Workflow
 
 1. Load dataset and remove missing values (`clean_data_only`).
-2. Prompt user for `target_attribute` and `positive_label`.
+2. Read `target_attribute`, `positive_label`, operators, symptoms, seed and output from the CLI/configuration, or prompt for the target and label in interactive mode.
 3. Compute baseline symptoms for all features except the target.
 4. For each feature:
    - Select the registered mutation operators that support its data type.
@@ -276,6 +339,7 @@ Top-level directories:
 5. Export:
    - Streamlined results CSV for statistical analysis.
    - Transformed datasets in hierarchical feature-specific directories.
+   - The effective JSON configuration in the output directory.
 
 Notes:
 
@@ -374,23 +438,28 @@ class Maximum(NumericSymptom):       # Symptom: all features; GroupSymptom: feat
 ## Outputs
 
 1. **Streamlined Results CSV (per symptom)**:
-   - Path: `results/results_{datasetName}_{timestamp}.csv` (and baseline `results/results_{datasetName}.csv`)
+   - Path: `<output>/results_{datasetName}_{timestamp}.csv`
    - Columns:
      - `column`, `dataset`, `column_type`, `mutation_type`, `is_sensitive`, `sensitive_attr_analyzed`
      - `symptom_name`, `pre_symptom_value`, `post_symptom_value`
      - `symptom_difference`, `symptom_abs_difference`, `symptom_percent_change`
 2. **Transformed Datasets (per mutated feature and operator)**:
-   - Path pattern: `results/{dataset}/feature_{featureName}_{timestamp}/transformed_{dataset}_{column}_{mutation}.csv`
+   - Path pattern: `<output>/feature_{featureName}_{timestamp}/transformed_{dataset}_{column}_{mutation}.csv`
 3. **Statistical Analysis Outputs**:
-   - `results/results.csv`: Aggregated streamlined results across all datasets.
-   - `results/fade_analysis.csv`: Composite Fragility Score (CFS) per feature and mutation, identifying high-risk fairness-fragile features.
-   - `results/symptom_sensitivity_results.csv`: Sensitivity statistics per symptom (Wilcoxon test p-values, FDR-adjusted `p_adj`, rank-biserial effect sizes, and trend directions).
+   - `<output>/results.csv`: Aggregated streamlined results across all datasets.
+   - `<output>/fade_analysis.csv`: Composite Fragility Score (CFS) per feature and mutation, identifying high-risk fairness-fragile features.
+   - `<output>/symptom_sensitivity_results.csv`: Sensitivity statistics per symptom (Wilcoxon test p-values, FDR-adjusted `p_adj`, rank-biserial effect sizes, and trend directions).
+
+With no custom `--output`, `<output>` is the project's default `results/`
+directory. A custom relative or absolute path replaces it for both `fade run`
+and `fade analyze`. Regression reference files are kept separately in
+`tests/baseline/`; they are not generated in the configured output directory.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Statistical Analysis
 
-Statistical analysis is automated via `src/statistical_analysis/run_analysis_rq1.py`, operating on the streamlined results CSVs.
+Statistical analysis is automated via `src/statistical_analysis/run_analysis_rq1.py`, operating on the streamlined results CSVs. From the command line, use `fade analyze --output <directory>`; running the script without arguments still analyzes the default `results/` directory.
 
 ### RQ1 Analysis (FADE)
 
@@ -400,18 +469,18 @@ Statistical analysis is automated via `src/statistical_analysis/run_analysis_rq1
 
 The script automatically executes a two-stage analysis:
 
-1. **Dynamic Aggregation**: Automatically aggregates all `results_*.csv` files in `results/` into a unified `results/results.csv`.
+1. **Dynamic Aggregation**: Automatically aggregates all `results_*.csv` files in the selected output directory into `<output>/results.csv`.
 2. **Part A — Symptom Sensitivity Analysis**:
    - Evaluates which fairness metrics are most reactive under dataset mutations.
    - Applies the non-parametric Wilcoxon Signed-Rank test comparing pre- and post-mutation symptom values across all mutation events.
    - Computes rank-biserial correlation ($r$) as effect size.
    - Adjusts p-values using the Benjamini-Hochberg False Discovery Rate (FDR) procedure ($\alpha = 0.05$) to control for multiple testing.
-   - Output: `results/symptom_sensitivity_results.csv`.
+   - Output: `<output>/symptom_sensitivity_results.csv`.
 3. **Part B — Composite Fragility Score (CFS)**:
    - Quantifies the degree of fairness fragility for each dataset feature under mutation.
    - Calculates the Composite Fragility Score based on absolute percentage changes across symptoms (`CFS_Mean`, `CFS_Median`, `Max_Symptom_Change`).
    - Identifies high-risk "fairness-fragile" features (top 20% quantile of reactivity for each dataset).
-   - Output: `results/fade_analysis.csv`.
+   - Output: `<output>/fade_analysis.csv`.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -435,6 +504,8 @@ Outputs are organized under `results/`:
 - Console “SIGNIFICANT CHANGE” uses a heuristic (`|Δ| > 0.1`); statistical significance relies on tests (p-values).
 - Symptom calculations are dataset-level (no model predictions required).
 - Mutation parameters are configurable from Python code (see [Configuration](#configuration)) but have sensible defaults aligned with dataset realism.
+- Reproducible runs require the same dataset, effective configuration, seed and compatible dependency versions. The locked test environment is CPython 3.12; the compatibility of the CR-02 APIs was also checked on Python 3.9, but cross-version numerical identity is not guaranteed.
+- `replace_synonyms` requires the NLTK WordNet corpus. Download it once with `python -c "import nltk; nltk.download('wordnet')"` before running experiments that use that operator.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

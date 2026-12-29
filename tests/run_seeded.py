@@ -11,7 +11,6 @@ Versione minima, scritta per i casi della parte A (TC-S12 confronta due
 esecuzioni con lo stesso seme).
 """
 
-import random
 import runpy
 import sys
 import os
@@ -30,7 +29,11 @@ def main():
     # Come «python script»: in testa a sys.path c'è la cartella dello script,
     # non quella dell'harness (che conterrebbe tests/data).
     sys.path[0] = str(script.parent)
-    random.seed(SEME)
+    # The pipeline derives an effective seed once when no explicit seed is
+    # supplied (the interactive entry point).  Seeding NumPy here makes that
+    # generated value deterministic for the legacy interactive system cases;
+    # mutations and symptoms themselves use the independent Generators created
+    # by FadePipeline, not this global state.
     np.random.seed(SEME)
     runpy.run_path(str(script), run_name="__main__")
 

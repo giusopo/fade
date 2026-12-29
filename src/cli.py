@@ -131,7 +131,8 @@ def main(argv=None):
         cli_values = {key: getattr(args, key, None) for key in (
             "dataset", "target", "positive_label", "seed", "output", "operators", "symptoms",
             "operator_params", "ignore_features")}
-        return _run(resolve_config(file_values, cli_values))
+        _run(resolve_config(file_values, cli_values))
+        return 0
     except (FileNotFoundError, NotImplementedError, OSError, ValueError) as error:
         parser.error(str(error))
 

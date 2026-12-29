@@ -96,7 +96,8 @@ class Copia:
         for f in self.file_nuovi():
             cartella, _, nome = f.rpartition("/")
             if cartella.startswith("feature_") and nome.startswith("transformed_"):
-                feature = cartella.removeprefix("feature_").rsplit("_", 2)[0]
+                # Export timestamps contain date, time and microseconds.
+                feature = cartella.removeprefix("feature_").rsplit("_", 3)[0]
                 trasformati[(feature, nome)] = self.results / f
         return trasformati
 

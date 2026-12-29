@@ -9,7 +9,7 @@ def export_streamlined_results(results, file_path, results_dir=None):
         print("No results to export.")
         return
     
-    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S_%f')
     
     # Transform results to new streamlined format
     streamlined_results = []
